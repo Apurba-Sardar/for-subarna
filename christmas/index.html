@@ -61,9 +61,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
   <canvas id="cv" role="img" aria-label="A ginger kitten in a Santa hat sits by a Christmas tree, drawn in typed characters. A pen of light writes Merry Christmas Subarna above it."></canvas>
   <button class="spot" id="pet" type="button" aria-label="Pet the kitten" hidden></button>
   <button class="spot" id="flip" type="button" aria-label="Turn the card over" hidden></button>
-  <a id="more" href="tree.html?v=7" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg><span>Open the next gift<small>2 of 3</small></span></a>
+  <a id="more" href="tree.html?v=8" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg><span>Open the next gift<small>2 of 3</small></span></a>
   <p class="sr" id="read" aria-live="polite"></p>
-  <div id="gate"><button id="open" type="button">Open your first gift<small>1 of 3</small></button><a id="onward" href="tree.html?v=7" hidden></a><p>Best with the sound on.</p></div>
+  <div id="gate"><button id="open" type="button">Open your first gift<small>1 of 3</small></button><a id="onward" href="tree.html?v=8" hidden></a><p>Best with the sound on.</p></div>
   <div class="tools">
     <button id="again" type="button" aria-label="Play it again" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg></button>
     <button id="snd" type="button" aria-pressed="false" aria-label="Turn the music on" hidden><i></i><i></i><i></i></button>
@@ -935,28 +935,29 @@ let fetched = false; function fetchAhead() { if (fetched) return; fetched = true
 
 /* ================= from gift to gift ================= */
 /* gifts two and three open over this page and begin by themselves; their music belongs to this page, so the one touch that opens gift one allows the sound of all three, on every phone */
-const LATER = { tree: { src: "tree.html?v=7", tune: "tree.mp3", title: "A tree that grows from one small spark" }, garden: { src: "garden/?v=7", tune: "garden/garden.mp3", title: "A garden whose flowers become a portrait" } };
+const LATER = { tree: { src: "tree.html?v=8", tune: "tree.mp3", title: "A tree that grows from one small spark" }, garden: { src: "garden/?v=8", tune: "garden/garden.mp3", title: "A garden whose flowers become a portrait" } };
 for (const k in LATER) { const a = LATER[k].sound = new Audio(); a.preload = "none"; a.src = LATER[k].tune; }
 let allowed = false, resting = false, showing = "";
 function allow() { if (allowed) return; allowed = true; for (const k in LATER) LATER[k].sound.load(); }
 function prepare(name) {
   const g = LATER[name]; if (g.frame) return g; const f = g.frame = document.createElement("iframe"); f.className = "gift"; f.title = g.title; f.allow = "autoplay; screen-wake-lock"; g.sound.preload = "auto";
-  g.ready = new Promise((ok, no) => { f.onload = ok; setTimeout(no, 15000); }); g.ready.catch(() => {}); f.src = g.src; document.body.append(f); return g;
+  /* on a weak line a gift that has begun to arrive gets more time, and a request that was lost is sent once more */
+  g.ready = new Promise((ok, no) => { let here = false; f.onload = () => { here = true; ok(); }; const late = n => { if (here) return; if (f.contentDocument && f.contentDocument.readyState !== "complete") setTimeout(no, 30000); else if (n) { f.src = g.src; setTimeout(late, 15000, n - 1); } else no(); }; setTimeout(late, 15000, 1); }); g.ready.catch(() => {}); f.src = g.src; document.body.append(f); return g;
 }
 async function present(name) {
-  if (showing === name) return; const before = LATER[showing], g = prepare(name); showing = name; hold(); say("opening"); g.sound.muted = muted;
-  try { await g.ready; g.frame.contentWindow.film.begin(); } catch (e) { location.href = g.src; return; }          // if it cannot open here, it opens as a page of its own
-  g.frame.classList.add("on"); g.frame.focus(); fade(before ? before.sound : score); after.pause(); setTimeout(() => { if (before) before.frame.remove(); else rest(); }, 700);
+  if (showing === name) return; const from = showing, before = LATER[from], g = prepare(name); showing = name; hold(); say("opening"); g.sound.muted = muted;
+  try { await g.ready; g.frame.contentWindow.film.begin(); } catch (e) { g.frame.remove(); addEventListener("pageshow", () => { showing = from; }, { once: true }); location.href = g.src; return; }          // if it cannot open here, it opens as a page of its own
+  g.frame.classList.add("on"); g.frame.focus(); for (const a of before ? [before.sound] : [score, after]) fade(a); setTimeout(() => { if (before) before.frame.remove(); else rest(); }, 700);
 }
 function fade(a) { let v = a.volume; const i = setInterval(() => { v -= .12; if (v > 0) a.volume = v; else { clearInterval(i); a.pause(); } }, 40); }
 /* once the next gift covers it, the kitten sleeps and leaves the phone free for the others */
 function rest() { resting = true; score.pause(); after.pause(); if (gl) { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } stage.remove(); }
 window.gifts = { tune: name => LATER[name].sound, prepare, open: present, get muted() { return muted; }, set muted(m) { muted = m; } };
-/* the next gift opens by itself after a few seconds, but waits while she plays with the kitten or the card */
-let left = 0, counting = 0; const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], say = s => { more.querySelector("small").textContent = "2 of 3" + (s ? ", " + s : left > 0 ? ", opens in " + COUNT[left] : ""); };
+/* the next gift opens by itself: if she only watches, the card turns by itself, just after the kitten has stamped each page, and once the last one is up the count begins. A touch of the kitten or the card gives her more time */
+let left = 0, counting = 0, still = 0, seen = false, own = false; const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], say = s => { more.querySelector("small").textContent = "2 of 3" + (s ? ", " + s : seen && left > 0 ? ", opens in " + COUNT[left] : ""); };
 function hold() { clearInterval(counting); counting = left = 0; say(); }
-function countdown(n) { hold(); left = n; say(); counting = setInterval(() => { if (document.hidden) return; if (--left > 0) say(); else { hold(); present("tree"); } }, 1000); }
-addEventListener("pointerdown", e => { if (counting && !more.contains(e.target)) { left = Math.max(left, 9); say(); } });
+function countdown(n) { hold(); left = n; still = 0; seen = false; say(); counting = setInterval(() => { if (document.hidden) return; if (!seen) { if (++still > (LIVE.page ? 5 : 4)) { still = 0; turn(); } } else if (--left > 0) say(); else { hold(); present("tree"); } }, 1000); }
+addEventListener("pointerdown", e => { if (counting && !more.contains(e.target)) { left = Math.max(left, 9); still = -4; say(); } });
 more.addEventListener("click", e => { e.preventDefault(); present("tree"); });
 const aloud = n => { read.textContent = n.rows.map(r => r.s).join(" "); };
 
@@ -987,7 +988,7 @@ function pet(e) {
   LIVE.pet = t; PETS.splice(0, Math.max(0, PETS.length - 9)); for (let i = 0; i < 3; i++) PETS.push([t + i * .16, x + (i - 1) * 9, y - 4 - (i % 2) * 6, 3.6 + (i + strokes) % 3 * .8]);
   sing(++strokes % 4 === 1 ? "mew" : "purr"); if (navigator.vibrate) navigator.vibrate([12, 40, 12, 40, 12]);
 }
-function turn() { LIVE.page = (LIVE.page + 1) % NOTES.length; LIVE.turn = t; aloud(NOTES[LIVE.page]); sing("chime", .8); }
+function turn(e) { if (e && own && t - LIVE.turn < .8) return; own = !e; LIVE.page = (LIVE.page + 1) % NOTES.length; LIVE.turn = t; if (LIVE.page === LAST && !seen) { seen = true; say(); } aloud(NOTES[LIVE.page]); sing("chime", .8); }      // a tap that meets the card just as it turns by itself counts as that turn
 /* an iPhone may lock itself after thirty seconds; the film is longer than that */
 function stayAwake() { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
 function start() {
@@ -997,7 +998,7 @@ function start() {
 }
 function setMuted(m) { muted = m; score.muted = after.muted = m; snd.classList.toggle("on", !m); snd.setAttribute("aria-pressed", String(!m)); snd.setAttribute("aria-label", m ? "Turn the music on" : "Turn the music off"); }
 gate.addEventListener("click", start);
-{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { a.hidden = false; a.href = LATER[far > 2 ? "garden" : "tree"].src; a.textContent = far > 2 ? "or go to the last gift" : "or go to the next gift"; } a.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); allow(); stayAwake(); present(far > 2 ? "garden" : "tree"); }); }
+{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { a.hidden = false; a.href = LATER[far > 2 ? "garden" : "tree"].src; a.textContent = far > 2 ? "or go to the last gift" : "or go to the next gift"; } a.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); a.textContent = "opening…"; allow(); stayAwake(); present(far > 2 ? "garden" : "tree"); }); }
 snd.addEventListener("click", () => setMuted(!muted)); again.addEventListener("click", start); petBtn.addEventListener("click", pet); flipBtn.addEventListener("click", turn);
 document.addEventListener("visibilitychange", () => {
   if (resting) { if (!document.hidden) stayAwake(); return; } if (document.hidden) { score.pause(); after.pause(); return; }
