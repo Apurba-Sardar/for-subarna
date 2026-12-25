@@ -544,7 +544,7 @@ $("#nth").textContent = WORDS.nth; $("#hello").innerHTML = WORDS.open.map(s => s
 gate.onclick = start; $("#again").onclick = start; document.addEventListener("click", hear);
 $("#snd").onclick = e => { if (quiet) return; song.muted = !song.muted; e.target.textContent = song.muted ? "Sound off" : "Sound on"; e.target.setAttribute("aria-label", song.muted ? "Turn sound on" : "Turn sound off"); };
 document.addEventListener("visibilitychange", () => { if (!film.on) return; if (document.hidden) song.pause(); else { wall = performance.now(); awake(); if (film.t < song.duration - .2) { song.currentTime = film.t; song.play().catch(() => {}); } } });
-/* move to look round her; touch her and the flowers stir */
+/* drag to look round the picture; a tap stirs the flowers */
 function point(e, down) {
   const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / innerHeight * 2; aim[0] = -x; aim[1] = y * .6; if (film.t < T.land + 2 || !(down || e.pointerType === "mouse" || e.buttons)) return;
   const c = camera(film.t), d = V.add(c.F, V.add(V.mul(c.R, (x - c.sh[0]) * c.tan[0]), V.mul(c.U, (y - c.sh[1]) * c.tan[1]))), k = (FACE[2] - c.E[2]) / d[2]; touch[0] = c.E[0] + d[0] * k; touch[1] = c.E[1] + d[1] * k; touch[2] = Math.max(touch[2], down ? 1 : .55);
