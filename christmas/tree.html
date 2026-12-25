@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A tree for Subarna</title>
+<meta name="claude:search" content="A pixel-art Christmas film for Subarna, from Apurba. Five minutes to midnight, a ginger kitten in a Santa hat sits at a window over a snowy city. A golden spark wakes in an empty pot, a tree grows, the spark climbs it laying snow, fairy lights and baubles and becomes the star. At midnight a golden firework falls and its embers write Merry Christmas Subarna.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060517">
+<meta name="description" content="Five minutes to midnight: a kitten, a spark and a Christmas tree.">
+<meta property="og:title" content="A tree for Subarna">
+<meta property="og:description" content="Five minutes to midnight: a kitten, a spark and a Christmas tree.">
+<meta property="og:image" content="https://apurba-sardar.github.io/for-subarna/christmas/card-tree.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The lettering on the buttons is Pixelify Sans (SIL Open Font License). Every picture is drawn by the code below. -->
+<style>
+@font-face { font-family: Pixel; src: url(pixel.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { --cream: #fff1d6; --gold: #ffcf6b; --night: #0b0711; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--night); color: var(--cream); font: 400 17px/1.45 Pixel, ui-monospace, monospace; overflow: hidden; -webkit-font-smoothing: none; font-variant-ligatures: none; font-synthesis: none; }
+#film { position: fixed; inset: 0; display: grid; place-items: start center; }
+#cv { display: block; image-rendering: pixelated; touch-action: manipulation; }
+button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* the invitation hangs in the empty sky, the button waits on the table; a tap anywhere opens the film */
+#gate { position: fixed; inset: 0; cursor: pointer; text-align: center; transition: opacity .5s steps(5), visibility 0s .5s; }
+#gate div { position: absolute; left: 0; right: 0; top: 0; height: var(--sky, 40%); display: grid; align-content: center; justify-items: center; gap: 14px; padding: calc(20px + env(safe-area-inset-top)) 24px 0; text-shadow: 0 2px 0 #060517, 2px 0 0 #060517, -2px 0 0 #060517, 0 -2px 0 #060517; }
+#gate h1 { font-size: clamp(30px, 9.4vw, 44px); line-height: 1.12; font-weight: 600; text-wrap: balance; }
+#gate p { font-size: 19px; color: #e6d3e6; max-width: 25ch; text-wrap: balance; }
+#gate button { position: absolute; left: 50%; bottom: calc(clamp(8px, var(--table, 116px) / 2 - 34px, 60px) + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+#gate.off { opacity: 0; visibility: hidden; }
+@media (max-height: 520px) { #gate { background: #060517b0; } #gate div { height: 62%; } }
+.key { appearance: none; min-height: 56px; padding: 10px 28px 12px; border: 0; background: var(--gold); color: #3a1420; font-size: 22px; white-space: nowrap; font-weight: 600; text-decoration: none; box-shadow: inset 0 4px 0 #fff0b5, inset 0 -4px 0 #eda43f, 0 4px 0 #b8661f, 4px 0 0 #b8661f, -4px 0 0 #b8661f, 0 8px 0 #5c2c10; }
+.key:hover { background: #ffdc8a; }
+#gate .key:active { transform: translate(-50%, 4px); box-shadow: inset 0 4px 0 #fff0b5, inset 0 -4px 0 #eda43f, 0 4px 0 #b8661f, 4px 0 0 #b8661f, -4px 0 0 #b8661f; }
+
+#snd { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 48px; height: 48px; border: 0; background: none; display: grid; place-items: center; }
+#snd svg { width: 26px; height: 26px; shape-rendering: crispEdges; fill: var(--cream); filter: drop-shadow(0 2px 0 #0b0711); }
+#snd[aria-pressed="true"] .on { display: none; } #snd[aria-pressed="false"] .off { display: none; }
+#after { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; opacity: 0; visibility: hidden; transition: opacity .6s steps(6); }
+#after.on { opacity: 1; visibility: visible; }
+#after button, #after a { min-height: 44px; display: inline-grid; place-items: center; padding: 6px 16px 8px; background: #2a1424; color: var(--cream); border: 0; box-shadow: 0 0 0 2px #6d3130; font-size: 16px; text-decoration: none; }
+#after button:hover, #after a:hover { background: #42203a; }
+.shot #snd, .shot #after, .shot #gate { display: none; }
+@media (prefers-reduced-motion: reduce) { #gate, #after { transition: none; } }
+</style>
+</head>
+<body>
+<main id="film"><canvas id="cv" role="img" aria-label="A pixel-art window at night. A ginger kitten in a Santa hat watches a golden spark grow a Christmas tree and decorate it. At midnight a golden firework falls and writes: Merry Christmas, Subarna."></canvas></main>
+<button id="snd" aria-pressed="false" aria-label="Mute the music"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 4h3v5H0zM3 3h1v7H3zM4 2h1v9H4zM5 1h2v11H5z"/><path class="on" d="M8 4h1v5H8zM10 2h1v2h-1zM11 4h1v5h-1zM10 9h1v2h-1z"/><path class="off" d="M8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM12 4h1v1h-1zM11 5h1v1h-1zM9 7h1v1H9zM8 8h1v1H8z"/></svg></button>
+<section id="gate"><div><h1>One more, Subarna.</h1><p>It’s five minutes to midnight and the kitten found an empty pot.</p></div><button class="key" id="open">light the tree</button></section>
+<nav id="after" aria-label="After the film"><button id="again">play again</button><a href="garden/">one last gift</a></nav>
+<audio id="score" src="tree.mp3" preload="auto"></audio>
+<script>
+"use strict";
+{
+/* ================= the words =================
+   The big lines in the sky are drawn as pixel art further down (LETTERS). */
+const SIGNED = "from Apurba";
+/* ================= the beats, in seconds (three beats to a bar of 1.5 s) ================= */
+const T = { wake: 1.5, boop: 3, leave: 3.75, plant: 4.5, grow: 4.95, grown: 7.35, climb: 7.5, jump: 16.5, star: 18, midnight: 19.5, launch: 20, burst: 21, merry: 23.7, name: [23.75, 24, 24.25, 24.5, 25, 25.5, 26], sign: 27.2, end: 30 };
+/* the picture is 270 by 480 art pixels; y counts from an old horizon, so its top edge is at TOP */
+const TOP = -146, TREE = { x: 159, y: 247, h: 203, w: 70 };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= the paint box =================
+   Everything is painted one art pixel at a time into a small buffer, then shown at a whole-number zoom.
+   Colours come from a few short ramps; every blend is an ordered dither, never a blur. */
+const hex = h => { const n = parseInt(h, 16); return (0xff000000 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; };
+const ramp = s => s.split(" ").map(hex);
+const NIGHT = ramp("060517 0b0926 120f38 1a164a 25205f 332874 463286 5f3d91 7e4b97 a0609b c5809f"),
+      STONE = ramp("15122e 231e45 3a3466 57528b 807fb0 b4bbdb"), SNOW = ramp("6f78ad a3aed6 d3def2 f6faff"),
+      AMBER = ramp("43201a 7a3d18 b9661f ec9d35 ffd071 fff3c2"), WOOD = ramp("0b0711 1a0c17 311520 4c2129 6d3130 934736 bd6d43 e6a064"),
+      LEAF = ramp("04181d 08282b 0f3b36 1a5342 2b6f4d 4a9160 82ba79 c2dd9f"), RED = ramp("43091c 7b1526 b71f2f e63a3b ff7b63 ffc0a5"),
+      GOLD = ramp("5c2c10 94511a cf8424 f7b73a ffdc78 fff8d8"), BLUE = ramp("17235c 28469f 4a78e0 8db8ff e0eeff"), PEARL = ramp("584a78 8f86b0 c4c2de efeef9 ffffff"),
+      CLAY = ramp("4a1c17 7d3520 ad5229 d57a43 f1a76c"), WINE = ramp("1a0713 33091b 540f26 7d1a30 a82f3d"), ROSE = ramp("6b1f4a a8386a e3618f ff9fb8 ffe0e6");
+const INK = hex("1a0a1c"), CREAM = hex("fff1d6"), WHITE = hex("ffffff");
+
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const dither = (x, y) => BAYER[(y & 3) << 2 | x & 3];
+/* pick a step of a ramp; the fraction between two steps becomes a dither */
+const step = (r, v, x, y) => { const i = Math.floor(v + dither(x, y)); return r[i < 0 ? 0 : i >= r.length ? r.length - 1 : i]; };
+const mix32 = (a, b, k) => { const q = 256 * k | 0, p = 256 - q; return (0xff000000 | ((a >> 16 & 255) * p + (b >> 16 & 255) * q >> 8) << 16 | ((a >> 8 & 255) * p + (b >> 8 & 255) * q >> 8) << 8 | (a & 255) * p + (b & 255) * q >> 8) >>> 0; };
+
+const { floor, ceil, round, abs, sin, cos, min, max, sqrt, PI, hypot, exp } = Math;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a)), smooth = k => k * k * (3 - 2 * k), outq = k => 1 - (1 - k) ** 3;
+const spring = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
+const R = n => { let h = Math.imul(n + 1 ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+
+/* a layer is a patch of the world: x, y say where its corner sits */
+const layer = (x, y, w, h) => ({ x, y, w, h, d: new Uint32Array(w * h) });
+let L = null;
+const dot = (x, y, c) => { x = floor(x) - L.x; y = floor(y) - L.y; if (x >= 0 && y >= 0 && x < L.w && y < L.h) L.d[y * L.w + x] = c; };
+const peek = (x, y) => { x = floor(x) - L.x; y = floor(y) - L.y; return x >= 0 && y >= 0 && x < L.w && y < L.h ? L.d[y * L.w + x] : 0; };
+const box = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(x + i, y + j, c); };
+const line = (x0, y0, x1, y1, c) => {
+  x0 = round(x0); y0 = round(y0); x1 = round(x1); y1 = round(y1);
+  const dx = abs(x1 - x0), dy = -abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+  for (;;) { dot(x0, y0, c); if (x0 === x1 && y0 === y1) return; const f = 2 * e; if (f >= dy) { e += dy; x0 += sx; } if (f <= dx) { e += dx; y0 += sy; } }
+};
+/* fills any shape given a test; c may be a colour or a function of (x, y) */
+const fill = (x0, y0, x1, y1, inside, c) => { for (let y = floor(y0); y <= y1; y++) for (let x = floor(x0); x <= x1; x++) if (inside(x + .5, y + .5)) dot(x, y, typeof c === "function" ? c(x, y) : c); };
+const disc = (cx, cy, r, c) => fill(cx - r, cy - r, cx + r, cy + r, (x, y) => (x - cx) ** 2 + (y - cy) ** 2 < r * r, c);
+/* light falling on whatever is already there: a few clean steps towards a colour, dithered */
+const FALL = Float32Array.from({ length: 1025 }, (_, i) => (1 - sqrt(i / 1024)) ** 1.7 * 4);
+const glow = (cx, cy, r, c, k = 1, ky = 1) => {
+  const { x: X, y: Y, w, h, d } = L, x0 = max(X, floor(cx - r)), x1 = min(X + w - 1, cx + r), y1 = min(Y + h - 1, cy + r * ky), rr = 1024 / (r * r);
+  for (let y = max(Y, floor(cy - r * ky)); y <= y1; y++) { const v = (y + .5 - cy) / ky, vv = v * v, o = (y - Y) * w - X, by = (y & 3) << 2;
+    for (let x = x0; x <= x1; x++) { const u = x + .5 - cx, i = (u * u + vv) * rr | 0; if (i >= 1024) continue; const q = FALL[i] * k + BAYER[by | x & 3] | 0; if (q > 0) { const p = d[o + x]; if (p) d[o + x] = mix32(p, c, q > 4 ? .76 : q * .19); } } }
+};
+const PAINTS = { f: "f3a950", h: "ffc67a", s: "d07a2c", t: "a04d1a", w: "fff6e6", v: "dfbdb0", p: "ff93aa", q: "d2607e", r: "e63a3b", d: "a81c2e", l: "ff7b63", g: "ffc93f", o: "b8721a", y: "fff3c4", k: "1a0a1c",
+  b: "4a78e0", B: "28469f", c: "a9ccff", e: "2b6f4d", E: "0f3b36", n: "7a3d18", m: "c4803f", M: "e6a75f", a: "a3aed6", T: "0a4a3e", U: "1fc79c", V: "8affe2" };
+for (const k in PAINTS) PAINTS[k] = hex(PAINTS[k]);
+const stamp = (rows, x, y, o = {}) => { const w = rows[0].length; for (let j = 0; j < rows.length; j++) { const s = rows[j], sh = o.lean ? round(o.lean * (1 - j / rows.length)) : 0; for (let i = 0; i < w; i++) { const c = s[o.flip ? w - 1 - i : i]; if (c !== "." && c !== undefined) dot(x + i + (o.flip ? -sh : sh), y + j, o.tint || PAINTS[c]); } } };
+
+/* small letters for the signature: five pixels wide, drawn for this film */
+const FONT = {}; {
+  const rows = `A:e hh vhhh|B:uhhuhhu|C:ehggghe|D:uhhhhhu|E:vggugg v|F:vggugg g|G:ehgnhhe|H:hhhvhhh|I:e44444e|J:7222 2ic|K:hikoki h|L:gggggg v|M:hrllhhh|N:hhplj hh|O:ehhhhhe|P:uhhuggg|Q:ehhhlid|R:uhhukih|S:fgge11u|T:v444444|U:hhhhhhe|V:hhhhha4|W:hhhllrh|X:hha4ahh|Y:hha4444|Z:v1248gv
+a:00e1fhf|b:gguhhhu|c:00fgggf|d:11fhhhf|e:00ehvge|f:68s8888|g:00fhhhf1e|h:gguhhhh|i:40c444e|j:20622222c|k:ggikoki|l:c44444e|m:00qllll|n:00uhhhh|o:00ehhhe|p:00uhhhugg|q:00fhhhf11|r:00mpggg|s:00fge1u|t:88s8896|u:00hhhhf|v:00hhha4|w:00hllla|x:00ha4ah|y:00hhhhf1e|z:00v248v`;
+  for (const item of rows.replace(/ /g, "").split(/[|\n]/)) FONT[item[0]] = [...item.slice(2)].map(c => parseInt(c, 32));
+}
+const write = (s, x, y, c) => { for (const ch of s) { const g = FONT[ch] || []; for (let j = 0; j < g.length; j++) for (let i = 0; i < 5; i++) if (g[j] >> 4 - i & 1) dot(x + i, y + j, c); x += 6; } return x; };
+
+/* ================= pixel maps =================
+   One letter is one pixel. The kitten is the same one that lives in ./ : ginger, white bib, red bow, borrowed hat.
+   Each part is [x, y, rows]; body parts count from the floor under it, head parts from the middle of its head. */
+const rows = s => s.trim().split(/\s+/);
+const CAT = {
+  body: [-21, -36, rows(`
+............wwwwwwwwwwwwwwwwww............
+...........wwwwwwwwwwwwwwwwwwww...........
+...........wwwwwwwwwwwwwwwwwwww...........
+...........wwwwwwwwwwwwwwwwwwww...........
+..........wwwwwwwwwwwwwwwwwwwwww..........
+.........swwwwwwwwwwwwwwwwwwwwwwf.........
+........sfwwwwwwwwwwwwwwwwwwwwwwff........
+........sfwwwwwwwwwwwwwwwwwwwwwwff........
+.......sffwwwwwwwwwwwwwwwwwwwwwwfff.......
+.......sffwwwwwwwwwwwwwwwwwwwwwwffff......
+......sfffwwwwwwwwwwwwwwwwwwwwwwffff......
+.....ttfffwwwwwwwwwwwwwwwwwwwwwwffftt.....
+.....ttfffwwwwwwwwwwwwwwwwwwwwwwffftt.....
+.....sffffwwwwwwwwwwwwwwwwwwwwwwfffff.....
+....ssffffwwwwwwwwwwwwwwwwwwwwwwffffff....
+....ttfffffwwwwwwwwwwwwwwwwwwwwffffftt....
+....tttffffwwwfwwwwwwwwwwwwfwwwffffttt....
+...sstttffffwfffwwwfwwfwwwfffwfffftttff...
+...ssfftffffffffwwffwwffwwfffffffftffff...
+...ttffffffffffffwffwwffwffffffffffffft...
+...tttffffffffffffffffffffffffffffffttt...
+..ssttttffffffffffffffffffffffffffttttff..
+..ssfhtttfffffffffffssfffffffffffttthfff..
+..shhhhhtfffffffffffssfffffffffffthhhhhf..
+..fffffhhfffffffffffssffffffffffffffffhh..
+.sffffffhhffffffffffssffffffffffsffffffhh.
+.ttffffffhffwfffffffssfffffffwffsfffffftt.
+tttttffffhhwwwwwwwwwvvwwwwwwwwwsfffffttttt
+sfftttffffhwwwwwwwwwvvwwwwwwwwwsfffftttffh
+sffffttfffhwwwwwwwwwvvwwwwwwwwwsfffttffffh
+sfffffffffhwwwwwwwwwvvwwwwwwwwwsfffffffffh
+ttttffffffwwwwwwwwwwvvwwwwwwwwwwfffffftttt
+ssttttfffffwwwwwwwwwvvwwwwwwwwwfffffttttth
+ssffttfffffwwwwwwwwwvvwwwwwwwwwfffffttfffh
+.sssfffffffwwwvwwvwwvvwwvwwvwwwsfffffffff.
+..ssssssssshwwvwwvwsvvswvwwvwwssssssssss..`)],
+  head: [-27, -16, rows(`
+...................hhtthhhhhhhhtthh...................
+...............htthhfttffhffffhtthhhtth...............
+.............hhfttfffttffffffffttffftthhh.............
+...........hffffttfffttffffffffttffftthhhhh...........
+..........ffffffttfffttffffffffttfffttffhhhh..........
+.........ffffffftttffttffffffffttfftttffffhhh.........
+........sffffffffttffttffffffffttffttffffffhhh........
+.......sfffffffffffffttffffffffttfffffffffffhhh.......
+......sffffffffffffffftfffffffftfffffffffffffhhh......
+......sfffffffffffffffffffffffffffffffffffffffhh......
+.....ssfffffffffffffffffffffffffffffffffffffffhhh.....
+.....sfffffffffffffffffffffffffffffffffffffffffhh.....
+....tsffffffffffffffffffffffffffffffffffffffffffht....
+....tttffffffffffffffffffffffffffffffffffffffffttt....
+....ttttfffffffffffffffffffffffffffffffffffffftttt....
+...ssffffffffffffffffffffffffffffffffffffffffffffhh...
+...ssffffffffffffffffffffffffffffffffffffffffffffhh...
+...sfffffffffffffffffffffffffffffffffffffffffffffhh...
+...ttttfffffffffffffffffffffffffffffffffffffffftttt...
+..tttttffffffffffffffffffffffffffffffffffffffffttttt..
+..ssffffffffffffffffffffffffffffffffffffffffffffffhh..
+..sfffffffffffffffffffffffffffffffffffffffffffffffhh..
+..ffffffffffffffffffffffffffffffffffffffffffffffffhh..
+.ssfffffffffffffffffffffffffffffffffffffffffffffffhhh.
+sssssffffffffffffffffffffffffffffffffffffffffffffffhhh
+..sssfffffffffffffffffffffffffffffffffffffffffffffff..
+...sfffffffffffffffffffffffffffffffffffffffffffffff...
+...sffffffffffffffffffffffffffffffffffffffffffffffh...
+..ssssssssffffffffffffffffffffffffffffffffffffffsshh..
+.......sssssffffffffffffffffffffffffffffffffffs.......
+.........ssssssffffffffffffffffffffffffffffss.........
+...........sssssssssffffffffffffffffffsssss...........
+...............ssssssssssssssssssssssss...............
+......................sssssssss.......................`)],
+  blaze: [-13, -14, rows(`
+............ww............
+............ww............
+............ww............
+............ww............
+...........wwww...........
+...........wwww...........
+...........wwww...........
+...........wwww...........
+...........wwww...........
+...........wwww...........
+..........wwwwww..........
+..........wwwwww..........
+..........wwwwww..........
+.........wwwwwwww.........
+.........wwwwwwww.........
+........wwwwwwwwww........
+.......wwwwwwwwwwww.......
+......wwwwwwwwwwwwww......
+.....wwwwwwwwwwwwwwww.....
+...wwwwwwwwwwwwwwwwwwww...
+..wwwwwwwwwwwwwwwwwwwwww..
+.wwwwwwwwwwwwwwwwwwwwwwww.
+.wwwwwwwwwwwwwwwwwwwwwwww.
+wwwwwwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwwwwwwwwwwwww
+.wwwwwwwwwwwwwwwwwwwwwwww.
+.wwwwwwwwwwwwwwwwwwwwwwww.
+.wwwwwwwwwwwwwwwwwwwwwwww.
+..wwwwwwwwwwwwwwwwwwwwww..
+...wwwwwwwwwwwwwwwwwwww...
+.....wwwwwwwwwwwwwwww.....
+........wwwwwwwwww........`)],
+  ear: [5, -29, rows(`
+............hh...
+..........fffhh..
+.........fffffh..
+........ffffffh..
+.......fffffffhh.
+......fffffpfffh.
+.....sffffpppffh.
+....sffffppppffh.
+....ffffpppppffh.
+...sfffppppppffhh
+..sffffppppppffhh
+..ffffpppppppfffh
+.sffffppppppppffh
+sffffpppppppppffh
+sffffpppppppppffh
+sssfffppppppppffh
+.ssssfffppppppffh
+...ssssfffppppffh
+.....sssffffppffh
+.......sssffffffh
+.........sssffffh
+...........sssffh
+.............sssh
+...............sh
+................h`)],
+  hat: [1, -29, rows(`
+.................lllll...........
+..............llrrrrlllll........
+............rrrrrrrrrrrlll.......
+...........rrrrrrrrrrrrrrll......
+.........drrrrrrrrrrrrrrrrll.....
+........drrrrrrrrrrrrrrrrrrll....
+.......drrrrrrrrrrrrrrrrrrrlll...
+......drrrrrrrrrrrrrrrrrrrrrll...
+.....drrrrrrrrrrrrrrrrrrrrrdll...
+.wwwdrrrrrrrrrrrrrrrrrrrrrdddl...
+vwwwwdrrrrrrrrrrrrrrrrrr....dll..
+vwwwwwwdrrrrrrrrrrrrrrl......l...
+vwwwwwwwwdrrrrrrrrrrrrl......l...
+vvwwwwwwwwddrrrrrrrrrrl....wwww..
+..vvwwwwwwwwddrrrrrrrll...wwwwww.
+...vvwwwwwwwwwddrrrrrll...wwwwwww
+.....vvwwwwwwwwwwdrrrll..vwwwwwww
+......vvvwwwwwwwwwwdrl....vwwwwww
+........vvvwwwwwwwwwwl....vvwwww.
+..........vvvwwwwwwwwwww...vvvv..
+............vvvwwwwwwwww.........
+...............vvwwwwwww.........
+.................vvvwwww.........
+....................vvv..........`)],
+  bow: [-11, -4, rows(`
+.llllll........llllll.
+drrrrrlll....lrrrrrrll
+drrrrrrrll..rrrrrrrrrl
+drrrrrrrrlyyrrrrrrrrrl
+drrrrrrrrgggyyrrrrrrrl
+drrrrrrroggggydrrrrrrl
+ddrrrrrroggggyddrrrrrl
+.dddddd.ogkkgg.dddddr.
+........ookkgg........
+.........oooo.........`)]
+};
+const TOYS = {
+  cane: rows(`
+..rwwr..
+.wrrwwr.
+rww..rww
+rr...wwr
+.....wrr
+.....rrw
+.....rww
+.....wwr
+.....wrr
+.....rrw
+.....rww
+.....wwd`),
+  kstar: rows(`
+.....#.....
+.....#.....
+....###....
+....###....
+###########
+.#########.
+..#######..
+...#####...
+..#######..
+..###.###..
+.##.....##.`),
+  kflake: rows(`
+.....#.....
+...#.#.#...
+.#..###..#.
+..#..#..#..
+.##.###.##.
+###########
+.##.###.##.
+..#..#..#..
+.#..###..#.
+...#.#.#...
+.....#.....`),
+  kfir: rows(`
+.....#.....
+....###....
+...#####...
+.....#.....
+...#####...
+..#######..
+....###....
+..#######..
+.#########.
+.....#.....
+.....#.....`),
+  kpaw: rows(`
+....#.#....
+...##.##...
+.#.##.##.#.
+.##.....##.
+.##.###.##.
+...#####...
+..#######..
+..#######..
+..#######..
+...##.##...
+...........`),
+  cookie: rows(`
+.....n.....
+....nmn....
+....nMn....
+nnnnMmmnnnn
+nmMmmwmmmmn
+.nmwmmmwmn.
+..nmmmmmn..
+..nmmwmmn..
+.nmmmnmmmn.
+.nmnn.nnmn.
+.nn.....nn.`),
+  bell: rows(`
+....o....
+...gyg...
+..gyygo..
+..gyygo..
+..gygggo.
+.gyygggo.
+.gygggoo.
+gyyggggoo
+ooooooooo
+...kgk...`),
+  bow: rows(`
+.rr.....rr.
+rllr...rllr
+rlrrr.rrrrr
+.rrrrdrrrr.
+..rrdddrr..
+..rr.d.rr..
+.rr.....rr.
+.d.......d.`),
+  fish: rows(`
+...ccc....c.
+.ccbbbc..cb.
+ckcbbBbbcbb.
+cbbbBbbBbb..
+.bbbbbb.BbB.
+...BBB....B.`),
+  mitten: rows(`
+...rrr...
+..rlrrr..
+..rlrrrd.
+r.rlrrrd.
+rrrrrrrd.
+.rrrrrrd.
+..rrrrrd.
+.wwwwwww.
+.vwvwvwv.
+.wwwwwww.`),
+  flake: rows(`
+....c....
+.c..w..c.
+..c.w.c..
+...www...
+cwwwwwwwc
+...www...
+..c.w.c..
+.c..w..c.
+....c....`),
+  S: rows(`
+.www.
+w...w
+w....
+.www.
+....w
+w...w
+.www.`),
+  crystal: rows(`
+...w...
+.w.w.w.
+..www..
+wwwwwww
+..www..
+.w.w.w.
+...w...`),
+  paw: rows(`
+..n.n..
+..n.n..
+n.....n
+n.nnn.n
+..nnn..
+.nnnnn.
+.nn.nn.`),
+  knot: rows(`
+.gg...gg.
+gyyg.gyyg
+gygggggyg
+.ggoooggo
+..oo.oo..`)
+};
+
+/* ================= outside the window ================= */
+const MOON = { x: 100, y: 64, r: 21 }, CLOCK = { x: 37, y: 124, r: 15 }, TOWER = { x: 233, y: 238, h: 178, w: 1.16 }, SILL = 256, FLOOR = 268;
+
+/* how far up the night ramp the sky is at a point: height, then the moon's halo, then clouds */
+const puff = (x, s) => sin(x * .043 + s) * 3 + sin(x * .097 + s * 2.3) * 2.2 + sin(x * .21 + s * 4.1) * 1.2;
+const skyAt = (x, y) => {
+  let v = .7 + (y > TOP ? 8.2 * ((y - TOP) / (246 - TOP)) ** 2 : 0);
+  const d = hypot(x - MOON.x, y - MOON.y) - MOON.r;
+  if (d > 0) v += 1.9 * exp(-d / 18) + .8 * exp(-d / 56);
+  for (const [cy, s, th, x0, x1] of [[-62, 1, 1.6, 150, 300], [-8, 4.4, 1.8, -40, 84], [44, 2.6, 2, 176, 320], [96, 1.7, 2.4, -60, 128], [128, 2.2, 2.8, 150, 330], [166, 5.5, 3.2, -60, 170]]) {
+    const edge = min(1, (x - x0) / 40, (x1 - x) / 40); if (edge <= 0) continue;
+    const top = cy + puff(x, s) * .5 - th * edge, low = cy + th * edge * .7; if (y > top && y < low) v += y < top + 1.3 ? 1.5 : .8 * (1 - (y - top) / (low - top) * .6);
+  }
+  /* a bank of cloud resting on the horizon */
+  for (const [cy, s, k] of [[196, .6, 1.2], [212, 3.1, 1.1]]) { const top = cy + puff(x * 1.4, s) * 1.25; if (y > top) v += y < top + 1.4 ? k : k * max(0, .62 - (y - top) * .035); }
+  return v;
+};
+const STARS = Array.from({ length: 235 }, (_, i) => ({ x: floor(R(i * 7 + 1) * 340 - 35), y: floor(R(i * 7 + 2) ** 1.15 * 435 - 245), b: R(i * 7 + 3), p: R(i * 7 + 4) * 6.28, s: .6 + R(i * 7 + 5) * 1.6 })).filter(s => hypot(s.x - MOON.x, s.y - MOON.y) > MOON.r + 6);
+
+function paintMoon() {
+  const { x: X, y: Y, r } = MOON, M = ramp("c9a88f e6cfa8 f8e9c4 fffbe8");
+  disc(X, Y, r, (x, y) => step(M, 2.5 - ((x + .5 - X) * .55 + (y + .5 - Y) * .7) / r * 1.1, x, y));
+  for (const [a, b, q] of [[-8, -6, 5], [5, 3, 6.4], [-4, 10, 3.6], [10, -10, 3], [-14, 4, 3], [1, -14, 2.4], [13, 9, 2.2]]) disc(X + a, Y + b, q, (x, y) => hypot(x - X, y - Y) < r - 1 ? step(M, 1.35 - ((x - X) * .4 + (y - Y) * .5) / r + (hypot(x - X - a, y - Y - b) > q - 1.2 ? .55 : 0), x, y) : peek(x, y));
+}
+
+/* the iron tower: two pairs of legs that lean inward, three decks, a mast */
+const legAt = h => { const p = [[0, 23, 13.5], [.09, 18.6, 11.4], [.18, 15, 9.2], [.27, 10.9, 5.6], [.36, 8.2, 3.2], [.46, 5.9, 0], [.6, 4, 0], [.76, 2.6, 0], [.86, 2, 0], [1, 1, 0]]; let i = 0; while (i < p.length - 2 && h > p[i + 1][0]) i++; const [a, b] = [p[i], p[i + 1]], k = clamp((h - a[0]) / (b[0] - a[0])); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; };
+const GLINTS = [];
+function paintTower() {
+  const { x: X, y: Y, h: H, w: G } = TOWER, A = AMBER, put = (x, y, c) => { dot(x, y, c); if (R(x * 91 + y * 17) < .3) GLINTS.push([x, y, R(x * 7 + y * 131)]); };
+  const body = floor(H * .87);
+  for (let i = 0; i < body; i++) {
+    const h = i / H, y = Y - i, [o, n] = legAt(h), O = round(o * G), N = round(n * G);
+    for (const s of [-1, 1]) for (let d = N; d <= O; d++) {
+      if (!N && s < 0 && !d) continue;
+      const w = O - N, u = w ? (d - N) / w : 0, span = N ? max(6, w * 1.15) : max(5, O * 2.1), q = ((i % span) / span), across = N ? u : (s * d + O) / (2 * O || 1);
+      const brace = min(abs(q - across), abs(1 - q - across)) < (N ? .1 : .13), edge = d === O || (N && d === N);
+      const lit = 1.15 + (s > 0 ? .5 : 0) + h * 1.2;
+      put(X + s * d, y, edge ? A[s > 0 || h > .5 ? 4 : 3] : brace ? A[3] : step(A, lit - .9, X + s * d, y));
+    }
+  }
+  /* the arch between the feet, and the decks */
+  for (let a = 0; a <= 60; a++) { const q = a / 60 * PI, x = cos(q) * 13.4 * G, y = Y - 3 - sin(q) * 23; put(X + round(x), round(y), A[4]); put(X + round(x * 1.07), round(y - 1), A[2]); }
+  const deck = (h, w, t) => { const y = Y - round(H * h); box(X - w, y, 2 * w + 1, t, A[2]); box(X - w, y - 1, 2 * w + 1, 1, A[5]); box(X - w + 1, y + t, 2 * w - 1, 1, A[0]); for (let x = -w; x <= w; x += 2) dot(X + x, y, A[4]); };
+  deck(.19, 20, 4); deck(.365, 12, 3); deck(.86, 4, 2);
+  box(X - 2, Y - round(H * .905), 5, 7, A[3]); box(X - 1, Y - round(H * .925), 3, 4, A[4]); box(X, Y - H, 1, round(H * .08), A[4]); dot(X, Y - H, A[5]); dot(X - 1, Y - H + 4, A[3]); dot(X + 1, Y - H + 4, A[3]);
+}
+
+const WINDOWS = [];
+function lamp(x, y, w, h, i, dim) { const on = R(i * 3 + 5) < (dim ? .34 : .6); box(x, y, w, h, on ? AMBER[dim ? 2 : R(i * 3 + 6) < .3 ? 5 : 4] : STONE[0]); if (!dim) { if (on) box(x, y + h - 1, w, 1, AMBER[3]); if (R(i * 3 + 7) < .12) WINDOWS.push([x, y, w, h, on, 2 + R(i * 3 + 8) * 24]); } }
+const snowTop = (x0, x1, y, s) => { for (let x = x0; x <= x1; x++) { const h = R(x * 13 + s) < .4 ? 2 : 1; box(x, y - h, 1, h, SNOW[3]); dot(x, y, SNOW[R(x * 5 + s) < .5 ? 1 : 2]); } };
+function paintTown() {
+  /* far roofs, soft with distance */
+  const FAR = ramp("3d2f72 4c3a82 5e4a93 8d83c0");
+  for (let x = -40, i = 0; x < 312; i++) { const w = 7 + floor(R(i + 300) * 11), y = 221 + floor(R(i + 340) * 9) - (R(i + 360) < .12 ? 7 : 0); box(x, y, w, 40, FAR[0]); box(x + w - 1, y, 1, 40, FAR[1]); box(x, y - 1, w, 1, FAR[3]); if (R(i + 390) < .4) box(x + 2, y - 4, 2, 3, FAR[0]); for (let yy = y + 3; yy < 246; yy += 4) for (let xx = x + 2; xx < x + w - 2; xx += 3) lamp(xx, yy, 1, 2, i * 97 + yy * 5 + xx, true); x += w; }
+  /* a domed church on its hill, in the middle distance */
+  { const X = 118, Y = 232, F = ramp("4c3a82 6a57a0 8d83c0 c9cdea"); for (let x = -26; x <= 26; x++) box(X + x, Y - floor(6 * cos(x / 17)), 1, 24, FAR[1]);
+    box(X - 11, Y - 14, 23, 12, F[1]); box(X - 11, Y - 14, 23, 1, F[3]); box(X + 7, Y - 13, 5, 11, F[2]);
+    fill(X - 6, Y - 28, X + 7, Y - 14, (x, y) => ((x - X - .5) / 6.4) ** 2 + ((y - Y + 14) / 13) ** 2 < 1, (x, y) => x > X + 1 ? F[3] : x > X - 3 ? F[2] : F[1]); box(X - 1, Y - 32, 3, 5, F[2]); box(X, Y - 36, 1, 4, F[3]);
+    for (const s of [-10, 10]) { fill(X + s - 3, Y - 20, X + s + 4, Y - 14, (x, y) => ((x - X - s - .5) / 3.2) ** 2 + ((y - Y + 14) / 6) ** 2 < 1, (x) => x > X + s ? F[3] : F[1]); dot(X + s, Y - 21, F[3]); }
+    for (const s of [-7, -3, 1, 5]) box(X + s, Y - 10, 2, 5, AMBER[2]); }
+  paintTower();
+  /* the near street: slate roofs under snow */
+  const S = STONE, slots = []; for (let x = -42, i = 0; x < 314; i++) { const w = 15 + floor(R(i + 100) * 13); slots.push([x, w, 236 + floor(R(i + 130) * 6), i]); x += w; }
+  for (const [x, w, y, i] of slots) {
+    box(x, y, w, 30, S[1]); box(x + w - 2, y, 1, 30, S[2]); box(x + w - 1, y, 1, 30, S[0]);
+    for (let j = 0; j < 6; j++) box(x + (j < 3 ? 1 : 0), y - 6 + j, w - (j < 3 ? 2 : 0), 1, S[j < 2 ? 3 : 2]); box(x, y, w, 1, S[4]);
+    snowTop(x + 1, x + w - 2, y - 6, i * 31);
+    if (w > 18) { const c = x + 3 + floor(R(i + 160) * (w - 9)); box(c, y - 11, 4, 6, S[2]); box(c + 3, y - 11, 1, 6, S[3]); box(c, y - 12, 4, 1, SNOW[3]); }
+    for (let xx = x + 4; xx < x + w - 5; xx += 6) { box(xx - 1, y - 4, 4, 4, S[1]); lamp(xx, y - 3, 2, 3, i * 61 + xx); }
+    for (let yy = y + 3; yy < 252; yy += 6) for (let xx = x + 3; xx < x + w - 4; xx += 5) lamp(xx, yy, 2, 4, i * 53 + yy * 11 + xx);
+  }
+  paintClockTower();
+  /* snow on the ledge outside */
+  for (let x = -45; x < 316; x++) { const top = round(251.5 + sin(x * .06 + 1) * 1.6 + sin(x * .17 + 2) * 1.1 + sin(x * .41) * .5); for (let y = top; y < 258; y++) dot(x, y, y === top ? SNOW[3] : step(SNOW, 2.4 - (y - top) * .42, x, y)); }
+}
+function paintClockTower() {
+  const { x: X, y: Y, r } = CLOCK, S = STONE, H = 17;       // H is half the width of the shaft
+  box(X - H, Y - 19, 2 * H + 1, 150, S[2]); box(X + H - 6, Y - 19, 5, 150, S[3]); box(X + H - 1, Y - 19, 2, 150, S[4]); box(X - H, Y - 19, 2, 150, S[1]);
+  for (let y = Y - 15; y < 250; y += 6) for (let x = X - H + 2 + ((y / 6 & 1) ? 0 : 4); x < X + H - 2; x += 8) box(x, y, 4, 1, S[1]);
+  for (const y of [Y - 20, Y + 19, Y + 52]) { box(X - H - 2, y, 2 * H + 5, 3, S[4]); box(X - H - 2, y + 3, 2 * H + 5, 1, S[1]); box(X + H - 6, y, 9, 1, S[5]); }
+  snowTop(X - H - 2, X + H + 2, Y - 20, 9); snowTop(X - H - 2, X + H + 2, Y + 19, 19);
+  for (const s of [-8, 4]) { box(X + s, Y + 27, 5, 17, S[0]); box(X + s, Y + 26, 5, 1, S[3]); box(X + s + 1, Y + 29, 3, 14, AMBER[3]); box(X + s + 1, Y + 28, 3, 1, AMBER[4]); box(X + s + 2, Y + 28, 1, 15, AMBER[2]); box(X + s + 1, Y + 35, 3, 1, AMBER[2]); }
+  /* slate dome, lantern, spire */
+  const D = H + 1, y0 = Y - 21, tall = 21;
+  fill(X - D, y0 - tall, X + D + 1, y0, (x, y) => ((x - X - .5) / D) ** 2 + ((y - y0) / tall) ** 2 < 1, (x, y) => { const u = (x - X) / (D * sqrt(max(.05, 1 - ((y + .5 - y0) / tall) ** 2))); return step(ramp("27305e 38488a 5468b4 8ea6e0"), 1.2 + u * 1.5 - ((x + 38) % 6 === 0 ? .7 : 0), x, y); });
+  for (let x = -D + 2; x <= D - 2; x++) if (R(x + 77) < .78) { const y = y0 - tall * sqrt(1 - (x / D) ** 2); if (abs(x) < 11 || R(x + 90) < .5) { dot(X + x, y, SNOW[3]); dot(X + x, y + 1, abs(x) < 8 ? SNOW[3] : SNOW[2]); if (abs(x) < 7) dot(X + x, y + 2, SNOW[2]); } }
+  const t0 = y0 - tall; box(X - 4, t0 - 9, 9, 10, S[3]); box(X - 2, t0 - 7, 5, 7, AMBER[4]); box(X, t0 - 7, 1, 7, AMBER[2]); box(X + 4, t0 - 9, 1, 10, S[4]); box(X - 5, t0 - 10, 11, 1, SNOW[3]); box(X - 3, t0 - 13, 7, 3, S[2]); box(X - 2, t0 - 14, 5, 1, SNOW[2]);
+  box(X, t0 - 25, 1, 11, GOLD[3]); box(X - 1, t0 - 19, 3, 4, GOLD[3]); dot(X - 1, t0 - 19, GOLD[5]); dot(X + 1, t0 - 16, GOLD[2]);
+  /* the face */
+  disc(X + .5, Y + .5, r + 2.4, GOLD[1]); disc(X + .5, Y + .5, r + 1.4, (x, y) => x + y > X + Y + 4 ? GOLD[4] : GOLD[2]);
+  disc(X + .5, Y + .5, r - .2, (x, y) => step(ramp("f2c777 ffe3a0 fff3cd fffdee"), 2.6 - hypot(x - X, y - Y) / r * 2.2, x, y));
+  for (let i = 0; i < 12; i++) { const a = i * PI / 6, q = r - 2.7; dot(round(X + sin(a) * q), round(Y - cos(a) * q), WOOD[3]); if (!(i % 3)) for (const e of [1, 2]) dot(round(X + sin(a) * (q - e)), round(Y - cos(a) * (q - e)), WOOD[3]); }
+}
+/* five minutes to midnight, one tick at a time */
+function clockHands(t) {
+  const { x: X, y: Y } = CLOCK, left = t >= T.midnight ? 0 : 5 - floor(t / T.midnight * 5), shake = t < T.midnight && (t / T.midnight * 5) % 1 < .012 ? 1 : 0;
+  const a = -(left - shake * .4) * PI / 30, b = a / 12; line(X, Y, X + sin(b) * 6, Y - cos(b) * 6, WOOD[2]); line(X + 1, Y, X + 1 + sin(b) * 6, Y - cos(b) * 6, WOOD[2]); line(X, Y, X + sin(a) * 10.8, Y - cos(a) * 10.8, WOOD[1]); disc(X + .5, Y + .5, 2, RED[2]);
+}
+
+/* ================= inside: curtains, table, presents ================= */
+const edgeL = y => 8.5 + 9 * clamp((TOP + 40 - y) / 150) ** 2 + 5 * clamp((y - 175) / 90) ** 2;     // where the curtain stops
+function paintRoom() {
+  const { y: Y0, h: HH, x: X0, w: WW } = L;
+  for (let y = Y0; y < 262; y++) for (let x = X0; x < X0 + WW; x++) {
+    const m = x < 135 ? x : 269 - x, e = edgeL(y); if (m > e) continue;
+    const sway = 1.6 * sin(y * .021 + (x < 135 ? 0 : 2)), q = (m + sway + 40) * .92, fold = sin(q) * .5 + sin(q * .37 + 1) * .5;
+    let v = 1.5 + fold * 1.5 + (m > 0 ? .35 : m * .035) - clamp((y - 225) / 60) * .5;
+    if (m > e - 1) { dot(x, y, (y & 3) < 2 ? GOLD[3] : GOLD[2]); continue; } if (m > e - 2) { dot(x, y, WINE[1]); continue; } if (m > e - 3) v += .9;
+    dot(x, y, step(WINE, v, x, y));
+  }
+  /* the wooden rail under the glass */
+  for (let x = X0; x < X0 + WW; x++) { dot(x, 257, WOOD[1]); dot(x, 258, WOOD[4]); dot(x, 259, WOOD[3]); dot(x, 260, WOOD[1]); }
+  /* the table, polished dark towards us */
+  const depth = [[261, 5.3], [267, 4.8], [276, 4.1], [290, 3.3], [312, 2.6], [340, 2], [400, 1.1], [900, .6]];
+  for (let y = 261; y < Y0 + HH; y++) { let i = 0; while (y > depth[i + 1][0]) i++; const base = lerp(depth[i][1], depth[i + 1][1], (y - depth[i][0]) / (depth[i + 1][0] - depth[i][0]));
+    for (let x = X0; x < X0 + WW; x++) {
+      const g = R(floor((x + R(y * 3) * 60) / (9 + R(y * 5) * 16)) * 41 + y * 7), lit = .55 * exp(-(((x - TREE.x) / 95) ** 2)) + 1.5 * exp(-hypot(x - 248, (y - 268) * 2.2) / 17);
+      dot(x, y, y === 261 ? WOOD[x % 9 < 7 ? 6 : 5] : step(WOOD, base - .5 + (base > .4 ? lit * min(1, base / 2) + (g < .15 ? -.85 : g > .93 ? .6 : 0) : 0), x, y));
+    } }
+  runner(X0, WW, Y0 + HH);
+  /* on a wide screen the curtains fall away into the dark room */
+  const wide = -X0; if (wide > 30) for (let y = Y0; y < Y0 + HH; y++) for (let x = X0; x < X0 + WW; x++) { const m = (x < 135 ? -x : x - 269) - 16; if (m <= 0) continue; const k = floor(smooth(clamp(m / (wide - 20))) * 6 + dither(x, y)) / 6; if (k > 0 && peek(x, y)) dot(x, y, mix32(peek(x, y), WOOD[0], min(1, k))); }
+  shadow(TREE.x - 2, 14); shadow(50, 21); shadow(88, 9); shadow(107, 5); shadow(125, 6); shadow(190, 9); shadow(212, 5); shadow(229, 5); shadow(248, 6);
+  pot();
+}
+/* the near edge of the table, and the knitted cloth that hangs from it */
+const EDGE = 302, YARN = ramp("2a0a18 43091c 6a1224 8f1a2b b3283a"), WOOL = ramp("4a2233 7d5060 b48f90 dcc3b4 f6e6d2");
+function runner(X0, WW, end) {
+  const band = [TOYS.kstar, TOYS.kflake, TOYS.kpaw, TOYS.kflake, TOYS.kstar, TOYS.kflake, TOYS.kfir, TOYS.kflake];
+  for (let y = EDGE; y < end; y++) for (let x = X0; x < X0 + WW; x++) {
+    if (y < EDGE + 4) { dot(x, y, y === EDGE ? WOOD[x % 11 < 8 ? 5 : 4] : y === EDGE + 3 ? WOOD[0] : step(WOOD, 3.1 - (y - EDGE) * .5, x, y)); continue; }
+    const j = (y - EDGE - 4) % 52, row = floor((y - EDGE - 4) / 52), u = x - 135 + 9 + row * 18 + 1800, i = u % 18, m = band[floor(u / 18) % 8], q = u % 4; let on = false;
+    if (j === 2 || j === 26) on = u % 2 === 0; else if (j > 3 && j < 7) on = j === 4 ? q === 0 : j === 5 ? q & 1 : q === 2; else if (j > 21 && j < 25) on = j === 24 ? q === 0 : j === 23 ? q & 1 : q === 2;
+    else if (j > 8 && j < 20) { const s = m[j - 9]; on = s && s[i - 3] === "#"; } else if (j > 30 && j < 48) { const a = abs(u % 12 - 6), b = abs(j - 39); on = a + b === 6 || a + b === 1 || b === 8 && q === 0; }
+    const hang = .45 * sin(x * .13 + sin(x * .041) * 2.2) + .3 * sin(x * .057 + 2), v = 2.3 + hang - (y - EDGE) * .017 - (j === 0 && !row ? 1.4 : 0) - ((x ^ y) & 1) * .3 + .7 * exp(-(((x - 150) / 120) ** 2));
+    dot(x, y, step(on ? WOOL : YARN, v, x, y));
+  }
+}
+/* what stands in front of the tree */
+function paintFront() {
+  gift(80, 268, 19, 17, PEARL, RED, "spots"); gift(101, 268, 13, 11, BLUE, GOLD);
+  gift(181, 267, 21, 20, LEAF, GOLD, "", 1.6); gift(117, 268, 15, 12, RED, PEARL, "dash");
+  kulhad(213); kulhad(230);
+  /* candle on a brass dish */
+  box(242, 265, 15, 1, GOLD[4]); box(241, 264, 17, 1, GOLD[3]); box(243, 266, 13, 1, GOLD[2]); box(245, 267, 9, 1, GOLD[1]);
+  for (let y = 249; y < 264; y++) for (let x = 247; x < 252; x++) dot(x, y, y < 252 && x === 247 ? 0 : hex(x < 248 ? "c9956a" : x < 250 ? "f3d3a2" : "fff1d6")); box(248, 249, 4, 1, hex("fffbe8")); dot(251, 253, hex("fffbe8")); dot(252, 251, hex("fff1d6")); dot(252, 252, hex("fff1d6")); dot(252, 253, hex("f3d3a2"));
+}
+const shadow = (x, w) => { for (let i = -w; i <= w; i++) dot(x + i, 268, WOOD[1]); for (let i = -w - 2; i <= w - 3; i++) dot(x + i, 269, WOOD[2]); };
+function pot() {
+  const X = TREE.x, C = CLAY, tone = u => 3.1 - 2.5 * abs(u - .36) - (u < -.6 ? .5 : 0);
+  fill(X - 17, 238, X + 18, 246, (x, y) => ((x - X - .5) / 17) ** 2 + ((y - 246) / 7) ** 2 < 1, (x, y) => step(SNOW, 2.5 + (x - X) / 20 - (y - 240) * .22, x, y));
+  for (let y = 250; y < 268; y++) { const w = round(17 - (y - 250) * .31); for (let i = -w; i <= w; i++) dot(X + i, y, y < 251 ? C[0] : step(C, tone(i / w) - (y > 265 ? .8 : 0), X + i, y)); }
+  for (let y = 244; y < 250; y++) for (let i = -19; i <= 19; i++) dot(X + i, y, y === 244 ? (i > -6 ? C[4] : C[3]) : y === 249 ? C[1] : step(C, tone(i / 19) + .25, X + i, y));
+  /* white rice-paint patterns, the kind drawn on doorsteps for a celebration */
+  for (let i = -16; i <= 16; i += 4) { dot(X + i, 246, CREAM); dot(X + i + 2, 247, PEARL[2]); }
+  const lotus = rows(`.....w..... ....w.w.... .w..w.w..w. w.w.w.w.w.w w..ww.ww..w .w..w.w..w. ..ww.w.ww.. ....www....`); stamp(lotus, X - 5, 254);
+  for (const s of [-1, 1]) { dot(X + s * 9, 256, CREAM); dot(X + s * 11, 258, CREAM); dot(X + s * 10, 261, CREAM); dot(X + s * 8, 263, PEARL[2]); dot(X + s * 13, 255, PEARL[2]); dot(X + s * 13, 262, PEARL[2]); }
+}
+function gift(x, y, w, h, C, B, motif = "", dim = 0) {
+  const lid = max(4, round(h * .3)), n = C.length - 1, tone = i => n * .52 + (i / w - .42) * 1.7 - dim * .3, rb = w > 14 ? 4 : 3, rx = x + floor((w - rb) / 2), top = y - h;
+  for (let j = lid; j < h; j++) for (let i = 1; i < w - 1; i++) dot(x + i, top + j, j === lid ? C[max(0, floor(n * .2))] : step(C, tone(i) - .35 - (j > h - 3 ? .5 : 0), x + i, top + j));
+  if (motif) for (let j = lid + 2; j < h - 1; j += 4) for (let i = 2 + (j % 8 < 4 ? 0 : 2); i < w - 2; i += 4) dot(x + i, top + j, motif === "spots" ? RED[3] : PEARL[3]);
+  for (let j = 0; j < lid; j++) for (let i = 0; i < w; i++) dot(x + i, top + j, j === 0 ? C[n] : step(C, tone(i) + .35, x + i, top + j));
+  for (let j = 0; j < h; j++) for (let i = 0; i < rb; i++) dot(rx + i, top + j, j === lid ? B[1] : B[max(0, min(B.length - 1, (i === rb - 1 ? 4 : i ? 3 : 2) - (j > lid ? 0 : 0)))]);
+  const m = B === RED ? { g: RED[3], y: RED[4], o: RED[1] } : B === GOLD ? { g: GOLD[3], y: GOLD[4], o: GOLD[1] } : { g: PEARL[3], y: PEARL[4], o: PEARL[1] }, k = TOYS.knot, bx = rx + floor(rb / 2) - 4;
+  for (let j = 0; j < k.length; j++) for (let i = 0; i < 9; i++) if (k[j][i] !== ".") dot(bx + i, top - 5 + j, m[k[j][i]]);
+}
+function kulhad(X) {
+  for (let y = 254; y < 268; y++) { const w = round(7.2 - (y - 254) * .2); for (let i = -w; i <= w; i++) { const u = i / w; dot(X + i, y, y === 259 || y === 260 && u < .2 ? CLAY[1] : CLAY[u > .82 ? 2 : u > .2 && u < .62 ? 4 : u > -.35 ? 3 : u > -.75 ? 2 : 1]); } }
+  const rim = (rx, ry, c) => fill(X - 8, 249, X + 8, 256, (x, y) => ((x - X - .5) / rx) ** 2 + ((y - 252.5) / ry) ** 2 < 1, c);
+  rim(7.8, 2.6, (x, y) => y > 252 ? CLAY[4] : CLAY[3]); rim(6.2, 1.7, x => x < X - 1 ? hex("8a4f2a") : hex("c98a50")); box(X + 1, 252, 3, 1, hex("f0c08a"));
+}
+
+/* ================= the tree =================
+   Sixteen rings of branches around a trunk, each branch a few dozen needles. The needles are kept as short strokes
+   with a tone, back to front, so the tree can be drawn at any size while it grows. */
+const NEEDLES = [], TIPS = [], TW = 176, TH = 246, TX0 = TW / 2, TY0 = 222;
+{
+  let n = 0; const rnd = () => R(9000 + n++), rings = 16;
+  const reach = u => 5.5 + (TREE.w - 5.5) * (1 - u) ** .92;
+  for (let k = 0; k < rings; k++) {
+    const u = k / (rings - 1), y = -21 - (TREE.h - 29) * u ** .97, len = reach(u), many = round(9 + len * .26), ring = [];
+    for (let j = 0; j < many; j++) { const a = (j + (k & 1) * .5 + (rnd() - .5) * .55) / many * 2 * PI; ring.push({ a, len: len * (.84 + rnd() * .24), y: y + (rnd() - .5) * 3 }); }
+    ring.sort((p, q) => cos(p.a) - cos(q.a));
+    /* the dark middle of the ring, so no sky shows through */
+    NEEDLES.push({ core: true, y0: y - 13 * (1 - u * .45), y1: y + len * .2 + 3, w: len * .74, order: k });
+    /* and the shadow it drops on the ring below, which is what makes the tiers stand apart */
+    for (const b of ring) { const sx = sin(b.a), cz = cos(b.a); if (cz < -.2) continue; for (const s of [.6, .74, .88, 1]) NEEDLES.push({ shade: true, x0: sx * b.len * s, y0: b.y + cz * b.len * s * .2 + (.4 * s - .2 * s * s) * b.len * (.55 + .45 * abs(sx)) + 4.5, w: 5.5, hh: 5 }); }
+    for (const b of ring) {
+      const sx = sin(b.a), cz = cos(b.a), steps = max(4, round(b.len * .62)), far = cz < -.25;
+      let px = 0, py = b.y;
+      for (let i = 1; i <= steps; i++) {
+        const s = i / steps, r = b.len * s, x = sx * r, yy = b.y + cz * r * .2 + (.4 * s - .2 * s * s) * b.len * (.55 + .45 * abs(sx)), dx = x - px, dy = yy - py, way = Math.atan2(dy, dx || .01);
+        px = x; py = yy; if (s < .14) continue;
+        const lit = 1.1 + 3.1 * s ** 1.25 + sx * .75 + u * .5 + (cz > .2 ? .35 : 0) - (far ? 2.2 : 0);
+        for (const side of [-1, 1]) for (let m = 0; m < 2; m++) {
+          const up = side * (dx >= 0 ? -1 : 1) > 0 ? 0 : 1, ang = way + side * (.5 + rnd() * .65), l = (2.6 + 3.2 * rnd()) * (.62 + .38 * b.len / TREE.w) * (1.12 - .42 * s);
+          const tone = lit + (up ? .55 : -.75) + (rnd() - .5) * 1.5; NEEDLES.push({ x0: x, y0: yy, x1: x + cos(ang) * l, y1: yy + sin(ang) * l + (up ? .2 : 1.3), tone: clamp(round(tone), 0, 7), h: rnd() });
+        }
+      }
+      NEEDLES.push({ x0: px, y0: py, x1: px + sx * 2.5, y1: py - .6, tone: far ? 2 : min(7, round(5.4 + sx * .8)), h: 0 });
+      if (cz > -.12) TIPS.push({ x: px, y: py, sx, cz, len: b.len, u, r: rnd() });
+    }
+  }
+  /* the leader: short needles that point up, closing to a tip */
+  for (let i = 0; i < 48; i++) { const y = -TREE.h + 27 - i * .56, s = i % 2 ? 1 : -1, l = 7.4 - i * .125; NEEDLES.push({ x0: 0, y0: y, x1: s * l, y1: y + 1.4 - rnd() * 3.2, tone: clamp(round(2.6 + s * .9 + rnd() * 2.4), 1, 6), h: rnd() }); }
+}
+/* the same needles as one flat list of numbers, quick to draw while the tree is growing */
+const STROKES = Float32Array.from(NEEDLES.flatMap(n => n.core ? [9, 0, n.y0, n.w, n.y1, 0] : n.shade ? [8, n.x0, n.y0, n.w, n.hh, 0] : [n.tone, n.x0, n.y0, n.x1 - n.x0, n.y1 - n.y0, n.h]));
+const dark = new Uint8Array(TW * TH), fir = new Uint8Array(TW * TH);       // 0 is nothing, 1 to 8 is a tone of green
+let firAt = -1;
+/* size 0..1: the same tree, smaller, a little slimmer while it is young */
+function growFir(size) {
+  if (size === firAt) return; firAt = size; fir.fill(0);
+  const sy = size, sx = size * (.74 + .26 * size), keep = min(1, .3 + size * .75);
+  const put = (x, y, t) => { x = round(x) + TX0; y = round(y) + TY0; if (x >= 0 && y >= 0 && x < TW && y < TH) fir[y * TW + x] = t + 1; };
+  if (size < .02) return;
+  for (let y = 0; y > -TREE.h * sy * .95; y--) { put(0, y, 1); if (y > -TREE.h * sy * .5) put(1, y, 0); }
+  const S = STROKES, fat = .4 + .6 * size, k = .35 + .65 * size;
+  for (let n = 0; n < S.length; n += 6) {
+    const kind = S[n], px = S[n + 1] * sx, py = S[n + 2] * sy;
+    if (kind === 9) { dark.fill(0); const b = S[n + 4] * sy; for (let y = round(py); y <= b; y++) { const w = round(S[n + 3] * sx * max(0, (y - py) / max(1, b - py)) ** .8); for (let x = -w; x <= w; x++) put(x, y, dither(x + 400, y + 400) < .3 ? 1 : 0); } continue; }
+    if (kind === 8) { const X = round(px) + TX0, Y = round(py) + TY0, w = round(S[n + 3] * fat), low = min(TH - 1, Y + round(S[n + 4] * fat)), x1 = min(TW - 1, X + w); for (let y = max(0, Y - 2); y <= low; y++) for (let x = max(0, X - w); x <= x1; x++) { const q = y * TW + x; if (fir[q] > 2 && !dark[q]) { fir[q] -= y < Y + round(S[n + 4] * fat) - 1 ? 2 : 1; dark[q] = 1; } } continue; }
+    if (S[n + 5] > keep) continue;
+    let x0 = round(px) + TX0, y0 = round(py) + TY0; const x1 = round(px + S[n + 3] * k) + TX0, y1 = round(py + S[n + 4] * k) + TY0, dx = abs(x1 - x0), dy = -abs(y1 - y0), ax = x0 < x1 ? 1 : -1, ay = y0 < y1 ? 1 : -1, tone = kind + 1; let e = dx + dy;
+    for (;;) { if (x0 >= 0 && y0 >= 0 && x0 < TW && y0 < TH) fir[y0 * TW + x0] = tone; if (x0 === x1 && y0 === y1) break; const f = 2 * e; if (f >= dy) { e += dy; x0 += ax; } if (f <= dx) { e += dx; y0 += ay; } }
+  }
+}
+/* how wide the tree is at a height, for everything that is hung on it */
+const girth = y => 4 + (TREE.w - 5) * clamp((y - (TREE.y - TREE.h + 4)) / (TREE.h - 14)) ** .95;
+function drawFir(light = 0) {
+  const x0 = TREE.x - TX0, y0 = TREE.y - TY0;
+  for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) { const t = fir[j * TW + i]; if (!t) continue; const x = x0 + i, y = y0 + j; let c = LEAF[t - 1]; if (light > 0 && t > 2) { const q = light * (1.25 - j / TH) * (t / 8); if (q > dither(x, y)) c = GOLD[min(5, t - 2)]; } dot(x, y, c); }
+}
+
+/* ================= the words in the sky =================
+   Script lettering as pixel maps, packed by row: a, b, c are how solid a pixel is, the number is how many in a run.
+   from and to are the part of the sweep a line gets; cuts are where its letters begin. */
+const LETTERS = [
+  { x: 39, y: -136, w: 149, h: 64, gold: 0, from: 0, to: 0.36, cuts: [0, 62, 82, 106, 129], map: ".9bc5a.12bc5a.12abc5b/.7bc8b.9c10.9ac10a/.5ac11a.6ac12.7bc12/.4bc13.5bc13a.5bc14/.3bc14.4bc15.4bc15/.2bc15a.2ac16.3ac16b/.ac6b.2bc6a.2c6b.3c7a.2c6a.2bc8/.c6.5c6a.bc5.6c6a.bc4b.5c8/bc5.6c6a.c4b.7c6b.c4b.6bc7/c5.7c6.bc4.8bc5b2c4.7ac7/c4.8c6.c4.9bc5bc4.8ac7/c3a.8c6bc3b.9c6bc3b.8bc6b/.ba.8ac10.10c10.9c7b/.11ac9a.10c9a.9c7a/.11bc9.11c9.10c7/.11bc8b.10ac8b.9ac7/.11c9.11ac8.10bc6b/.11c9.11bc8.10c7b/.11c8a.11c8a.10c7a/.11c8.12c8.11c7.14ac5b.9bc3a.6bc3b.7bc3a.6bc3b.7bc3a.6ac3b/.10ac8.12c8.10ac7.12bc9a.6c5b.4ac6b.5c5b.4ac6b.5c6.5ac5/.10bc7b.11ac7b.10bc6b.11c12a.4bc5a.3bc8.4bc5a.3bc8.4ac5b.5c6/.10bc7.12ac7.11c7a.10c14.4c6.3bc9.4c6.3bc9.4bc5a.5c6/.10c8.12bc7.11c7.10c15.4c6.2bc10.4c6.2bc10.4c6.5ac5b/.10c7b.12c7b.10ac7.9ac7a2c6a.2ac5b.ac11.3ac5b.ac11.3ac6.5bc5a/.10c7a.12c7b.10bc7.9c6b.4c5a.2bc5a.c11b.3bc5a.c11b.3bc5b.5c6a/.9ac7.13c7a.10c7b.8ac6.5c5a.2c6.bc11a.3c6.bc11a.3c6a.4ac6/.9bc7.12ac7.11c7a.8c6a.4ac5.3c6.c4b.bc5a.3c6.c4b.bc5a.3c6.5bc6/.9bc7.12bc7.11c7.9c6.5c5b.3c6bc4.2bc5a.2ac6bc4.2bc5a.2ac6.5c6b/.9c7b.12c7b.11c7.9c6.3ac6.3ac5bc4.3c7abc6bc4.3c7abc7.4bc6b/.9c7a.12c7b.10ac7.8ac6.ac7a.3ac9b.3c19b.3c15b.4c7a/.9c7.13c7a.10ac7.8ac14.5ac9.4bc18.4bc14b.3ac7/.8ac7.12ac7.11bc6b.8ac12b.6bc8b.4ac17b.4ac14b.3c8/.8bc7.12ac7.11ac7.8ac10a.8c9.6bc16.6bc13b.2bc8/.8bc7.12bc7.11ac7.7ac8a.9bc9b.7ac5abc7b.7ac5abc6.bc8b/.8bc6b.12bc6b.12c7b.5ac9a.7ac11a.14bc7a.14bc16b/.8c7a.12c7b.12c9a2bc13ba2b2c13.15ac7.15bc10bc5a/.8c7a.12c7a.12ac42.15ac7.15ac10ac5/.8c7.13c7.14c16.c24a.16c6a.16c9b2c5/.8c7.13c7.15c13b.3c16ac6.17c6.17bc8.bc5/.8bc5b.13bc5b.16c11a.5bc12a.2bc4b.17bc4b.18c7.2c6/.9bc3b.15bc3b.18abc5ba.9abc6b.6bc2b.19bc2b.20bc3b.2ac5b/.138bc6a/.137c8/.136c9/.134ac10/.133ac10b/.132ac5bc5a/.131ac5.bc5/.130ac5.2c6/.130c5.3c5a/.129c5.3ac5/.128bc4a.3bc5/.128c5.4c5b/.127ac4a.3ac5/.127c5.4c5b/.127c5.3bc5a/.127c5.2ac6/.127c5b2c6a/.127c12b/.127c12/.127ac10/.128bc8/.129abc4a" },
+  { x: 27, y: -94, w: 213, h: 47, gold: 0, from: 0.36, to: 1, cuts: [0, 31, 56, 81, 90, 111, 133, 169, 193], map: ".44ac4b/.43c7b/.42c9a/.41c11.75abc3a/.15ab2c6ba.14ac11a.73bc6a/.13bc13b.12c6bc5a.72c9/.11bc17.10bc5.2bc4b.71bc9a/.10c20.9c5b.2ac4b.70bc10b/.8ac21b.7bc5.3ac4a.70c5b2c5/.7bc10ba3bc8.7c5b.3ac4a.69bc4b.2c5/.6bc9a.7c7b.5ac5a.3bc4.70c5.3c5/.5ac8a.10c7.5bc5.4c5.69bc4b.3c4b/.5c8.12c7.5c5b.4c4b.34bc3b.30c5a.3c4b/.4c8.13bc6.4ac5a.3ac4.34c7.28ac5.3ac4a/.3ac7a.13bc6.4bc5.4c5.33c8b.27c6.3bc4/.3c7b.14c7.4c6.3ac4a.33c8b.27c5b.3c5/.2ac7.15c7.4c6.3c5.33ac8b.26ac5a.2ac4a/.2c7b.15c6b.3ac5b.2ac4a.34c8a.26c6.3c5/.2c7.16c6.4bc5a.2c4b.35bc6b.27c6.2bc4/.bc7.16bc4a.4c6.2bc4.37bc4a.28c5b.2c4b/.c7b.17ab2a.5c6.ac4a.70ac5b.c5/.c7a.26c6.c4b.71bc5ac5/ac7.26ac5bc5.55ac4a.11c11.74ac4a/ac7.26ac10.3ac4a.8bc3a.6bc3b.6ac4.11ac5b.7c21.3bc3a.5abc3a.7ac4a.14abc3b.15ac5b/bc7.26bc9a.ac7.7c5b.4ac6b.5c5b.10c6a.6c22a.c5b.4bc6.6c7.12bc7.15c6a/bc6b.26bc8b.ac8a.5bc5a.3bc8.4bc5b.9ac6.7c22abc5a.3c8a.3ac8a.10c13a.9ac6/c7b.26c8b.ac9a.5c6.3bc9.4c6a.9c6a.7c22.c6.3c9a.2ac9b.8ac15.9c6b/c7b.26c7b.ac10a.5c6.2bc10.4c6.9ac6.8bc19b.2c6.2c10a.2c10a.7ac16.8ac6/c7b.26c7.2c11.5ac5b.ac11.3ac6.9c7.10a2bc6a8.3ac5b.bc10.2c11a.7c8b.ac5b.8c7/c7b.26c6.2bc11.5bc5a.c11b.3bc6.8ac7a.11bc5b.11bc5a.c11.bc11.7bc7.3bc5a.8c7a/c8.26c6.ac12.5c6.bc11a.3c6b.8c9.11bc5b.11c6.c5bc6.c12.6ac7.4c6a.7bc8/bc7.26c6.c4b.bc5b.5c6.c4b.bc5a.3c6a.7ac9b.10bc5b.11c6ac4.2c5b2c4.ac5b.6c7.5c6.8c9b/ac7.26c6ac4.2bc5a.5c6bc4.2bc5a.2ac6.8c11a.9bc5b.11c6bc3a.2c5bc4.2bc5b.5ac6a.4ac6.7c11a/.c7b.24ac10a.2c6.5ac5bc4.3c7abc7.7ac12.9bc5b.10ac10.2ac9a.2bc5a.5bc6.5bc5b.6ac12/.c8.24ac9b.3c6.5ac9b.3c16.7c5.c8.8c6b.10ac9.3ac9.3c6.6c6b.5bc5b.6c5ac8/.bc7b.23ac9.4c6.5ac9.4bc14b.6c5b.2c7a.5ac8.10ac9.3bc8a.3c6.6c6a.5c6a.5c5b.2c7a/.2c8a.22ac9.3ac5b.5bc8b.4ac14b.5bc5.3ac7.5c9.10bc8a.3bc8.4c5b.5ac6.6c6.5bc5.3ac7/.2bc8.22bc8a.3bc5a.5c9.6bc13a.4ac5a.4c7a.3c10a.9bc8.4c8a.3ac5b.5c7.5bc6.4ac5a.4c7a/.3c9a.18bc10.4bc5a.4c9b.7ac5abc5b.4c6.5ac6a.2c11b.8ac8b.4c8.4bc5a.4c8.5c7.4c6.5ac6a/.3ac10a.13bc12b.4c6a.3c10a.14bc5b.3c6.7c6a2c6bc6b.6bc9a.4c7b.4bc5b.3c9a.3bc7.3c6a.6c6a/.4ac12b2a3b3c16a.4c7abc11.15ac6bac6b.2c18a2c8ba2bc11.5c7a.4c7abc11bac9bac7.2c11a/.5ac35.5c20.16c13b.2c18b.2c22b.5c7.5bc38.2c12/.7c33b.5bc18a.16c12b.2bc17a.4c21a.5c7.5bc12bc11b2c11.2bc11b/.8ac24bc6a.6c11.c6.17ac10a.3bc16a.5ac13bc6.6bc5b.6c11a.bc10.2c9b.3bc11/.10ac19b.3c5b.7bc8b.2bc4b.18bc8.5ac14a.9c11a.bc4b.7c5.7ac8b.4bc7b.4c7a.4ac10a/.13ab2c8b2a.7ac3a.9ac5b.5bc2b.20ac5a.7bc8a2.14abc5ba.4bc2b.8ac3a.8ac5b.7ac4ba.6bc3b.7bc8a/.99ac5b.95ac5b" },
+  { x: 16, y: -47, w: 235, h: 64, gold: 1, from: 0, to: 1, cuts: [0, 45, 76, 108, 140, 174, 204], map: ".95bc4b/.93bc8a/.92c11/.91c13/.90c14a/.89bc14b/.20b2c9b2a.54ac16/.16abc18a.51c8bc8/.14bc23a.48ac7a.2c7/.12ac27.47c7b.3bc6/.11c30a.44bc7.4bc6/.10c32a.43c7b.4bc6/.9c34.42ac7a.4bc6/.8c15b3ab3c14.41c8.5bc6/.7bc11ba.11bc11.41c7b.5bc6/.7c10b.16bc9b.39bc7a.5c6b/.6bc9b.18bc9.39c8.6c6a/.6c10.20c9.39c8.5ac6/.5ac9.21c9.38bc7b.5bc6/.5bc9.21c9.38c8a.5c6b/.5c9b.21c9.38c8.5ac6/.5c9b.21c9.37ac8.5bc6/.5c9b.21c9.37bc7b.5c6a/.5c10.21c8b.37c8b.4bc6/.5c10a.20c8a.37c8a.4c6a/.5bc10.20c8.37ac8.4bc6/.5ac11.20c6.38bc8.4c6/.6c12.20bc2b.39bc8.3ac5b/.6bc12a.61c8b.3c6/.7c14a.59c8b.2ac5/.7bc15b.57c8a.2c5a/.8bc16ba.53ac8a.bc4b/.9c19a.24ac5.10bc4a.5bc8.2c6ba.25abc4a.17ac5.10bc4a.9ac5.10bc4a.20abc4a/.10bc19b.21bc6b.8c7.5bc8.bc9b.20abc8.16c7a.7bc7b.7c7a.7c8b.16abc8/.11ac20b.18ac7b.7bc7.5c9.c12.18bc10b3cba.9bc7.6ac10.6bc7.6ac10.15bc15a/.13bc20b.16c8a.7c7b.5c9bc13.15ac18a.8c8.5bc11a.5c8.5bc11a.12ac18/.15bc20b.14c8.8c7b.5c24.13ac19b.7ac8.4bc12a.4ac8.4bc12a.11ac19b/.17bc20.12ac8.7bc7a.5c24b.11ac20b.7bc7b.3ac13a.4bc7b.3ac13a.10ac20b/.19ac19.11bc7b.7c8.6c25a.9ac10ba.c8b.7c8a.2ac14.5c8a.2ac14.10ac10ba.c8b/.21abc17.10c8a.7c8.6c12a.2c11.9c10.4c8a.7c8.3c15.5c8.3c15.10c10.4c8a/.24bc15b.9c8.7ac8.6c11.3ac11.8c9b.5c8.7ac8.2bc15.4ac8.2bc15.9c9b.5c8a/.26ac14.8ac8.7c8b.5ac10.4ac11a.6ac9.5ac8.7bc7b.ac15b.4bc7b.ac16.8ac9.5ac8/.4aba.21ac12b.7bc8.7c8a.5ac9b.4ac11b.6c9.6bc8.7bc7a.c7bc8a.4bc7a.c7bc8b.8c9.6bc8/.2bc5b.21bc11.7c8b.6ac8.6ac9.6c12.3abc9a.6c8b.7c8.ac6.2c8a.4c8.ac6.2c8a.7bc8a.6c9/.ac7a.21bc10a.6c8a.6c9.6ac9.6c26.7c8a.7c8.c6.3c8a.4c8.c6.3c8.8c9.7c8b/.c8b.22c10b.6c8.7c8b.6ac8b.6bc24a.7c8a.7c8ac5a.3c8a.3bc8ac5a.3c8.7ac8a.7c8b/ac8b.22ac9b.5ac8.6bc8b.7c8a.7c24.7ac8.7ac14.4c9b2c16.3ac8.7bc8.7ac8a/bc8b.23c9b.5ac8.6c9a.7c8a.7ac22b.7bc8.7ac13.5c26.4ac7b.7c8b.7bc8/bc8a.23c9b.5bc7b.5bc9.8c8a.8bc21a.7c9.7bc12b.5c25b.4bc7a.7c8a.7c9/bc8a.23c9b.5bc7b.5c10.8c8a.9bc20.8c8b.7bc12.6c25.5c8.7ac8.8c9/bc8.24c9a.5bc7b.4bc9b.8c8a.10c20.8c8a.7bc11b.6ac24.5c8.7bc8.7ac9/bc8a.22ac9.6bc7b.3ac10b.7ac8b.9ac7ba3bc8.7ac8a.7c12a.7c23a.5c8.7bc8.7c9b/bc8b.22c10.6bc7b.3c11a.6ac10.9bc7.4bc8.7c9.7bc12.9c22.5ac7b.7c9.7c9b/ac9a.20c10b.6c9.ac12a.5ac11.9c7b.4bc8.6ac9.6bc12b.10abc5b.bc10b.5bc7b.6c10.6bc9b/.c10a.17ac11.7c23a.4ac12b.7c8a.4bc8.6c10.5bc13.20bc10.6bc7b.5c11.6c10b/.bc11a.13ac12b.7bc14bc7b.3ac14b.5c9.5ac8b.4bc10a.3bc14.20bc10.6c9.4c12b.4c11a/.2c15b3a2b3c15.8bc14ac8b2c18babc9a.5ac10b2c13b2c15b.20bc9b.6c10b2c15abc12a/.2bc36.9ac13b.c40.7c42a.20ac9a.6bc40a/.3c35.11c13.2c17a2c20.8bc16ac24.21ac9.7bc40a/.4bc32.12c12b.2bc15a.2bc18.10c15b.c23b.22c8b.7ac30b2c8a/.5ac29a.14c11.3ac14a.4c17a.10ac13b.2ac13.c8a.22c8a.8c15b.bc12.bc8a/.7bc25b.16bc9.5c13.7c15.13bc12.4bc10b.2ac7.23ac7.9ac13a.3bc10a.ac8/.9abc19ba.19bc7.7c10a.9bc11b.15ac9b.6bc8a.4c6b.24c6b.10ac10b.6bc8a.3c7b/.12a2bc10b2a.24ac4b.9bc5ba.13abc5ba.19bc5b.10bc4a.7bc3a.26bc3a.13bc5ba.10bc4b.6bc4a" }
+];
+
+/* ================= the kitten ================= */
+const cat = layer(-50, -92, 112, 100), FACE = {
+  oh: rows(`.nnn. nkkkn nkqkn .nnn.`), wow: rows(`.nnnnn. nkkkkkn nkkkkkn nkqqqkn .nqqqn. ..nnn..`),
+  nose: rows(`ppppp .ppp. ..q..`), smile: rows(`n...n...n .n.n.n.n. ..n...n..`),
+  shut: rows(`kk.......kk kkk.....kkk .kkkkkkkkk. ...kkkkk...`), glad: rows(`...kkkkk... .kkkkkkkkk. kkk.....kkk kk.......kk`)
+};
+/* p: gx, gy where it looks (-1..1), eye 0..1 how open, glad, cross, mouth, ear, tail, hx, hy, blush */
+function drawCat(p, X, Y, rim = 0, rimC = GOLD[4]) {
+  const home = L; L = cat; cat.d.fill(0);
+  /* tail: a fat curve, drawn as a string of discs */
+  { const s1 = sin(p.tail) * 2.2, s2 = sin(p.tail - 1) * 4.5, P = [[-13, -5], [-27, -3], [-37 - s1 * .4, -4], [-38 - s1, -14], [-38 - s1, -21], [-31 - s2, -24], [-32 - s2, -30]];
+    const bez = (a, b, c, d, k) => { const q = 1 - k; return [0, 1].map(i => a[i] * q ** 3 + 3 * b[i] * q * q * k + 3 * c[i] * q * k * k + d[i] * k ** 3); };
+    const pts = []; for (let i = 0; i <= 24; i++) pts.push(bez(P[0], P[1], P[2], P[3], i / 24)); for (let i = 1; i <= 18; i++) pts.push(bez(P[3], P[4], P[5], P[6], i / 18));
+    pts.forEach(([x, y]) => disc(x, y + .6, 4, PAINTS.s)); pts.forEach(([x, y], i) => { const w = i > 33; disc(x + .5, y - .3, 3.4, w ? PAINTS.w : i % 7 < 2 && i > 3 ? PAINTS.t : PAINTS.f); }); pts.forEach(([x, y], i) => { if (i < 29 && i > 5 && i % 7 > 2) dot(x + 1, y - 3, PAINTS.h); }); }
+  const part = (k, x, y, o) => stamp(CAT[k][2], CAT[k][0] + x, CAT[k][1] + y, o);
+  part("body", 0, 0);
+  const hx = round(p.hx || 0), hy = round(p.hy || 0), HX = hx, HY = -51 + hy, yx = round((p.gx || 0) * 2.6), yy = round((p.gy || 0) * 1.7);
+  for (let i = -10; i <= 10; i++) dot(HX + i, -33 + max(0, hy), PAINTS.v); for (let i = -7; i <= 7; i++) dot(HX + i, -32 + max(0, hy), PAINTS.v);
+  part("bow", round(hx * .5), -30 + max(0, hy));
+  /* ears, head */
+  part("ear", HX - round(yx * .3), HY - round(yy * .3), { lean: p.ear || 0 });
+  stamp(CAT.ear[2], HX - CAT.ear[0] - CAT.ear[2][0].length - round(yx * .3), HY + CAT.ear[1] - round(yy * .3), { flip: true, lean: p.ear2 === undefined ? p.ear || 0 : p.ear2 });
+  part("head", HX, HY);
+  const inHead = (x, y) => peek(x, y) !== 0;
+  for (const s of [-1, 1]) fill(HX + yx + s * 12 - 10, HY - 9 + yy, HX + yx + s * 12 + 10, HY + 11 + yy, (x, y) => inHead(x, y) && ((x - HX - yx - s * 11.7 - .5) / 8.6) ** 2 + ((y - HY - yy - 1) / 9.2) ** 2 < 1, PAINTS.h);
+  { const b = CAT.blaze; for (let j = 0; j < b[2].length; j++) for (let i = 0; i < b[2][j].length; i++) if (b[2][j][i] !== "." && inHead(HX + b[0] + i + yx, HY + b[1] + j + yy)) dot(HX + b[0] + i + (j < 12 ? round(yx * .7) : yx), HY + b[1] + j + yy, PAINTS.w); }
+  for (const s of [-1, 1]) for (let j = 0; j < 3; j++) for (let i = -3 + (j === 1 ? -1 : 0); i <= 3 + (j === 1 ? 1 : 0); i++) { const x = HX + yx + s * 17 + i - (s > 0 ? 0 : 1), y = HY + yy + 9 + j; if (inHead(x, y) && (p.blush || 0) + .35 > dither(x, y)) dot(x, y, PAINTS.p); }
+  /* eyes */
+  for (const s of [-1, 1]) {
+    const ex = HX + yx + (s > 0 ? 12 : -13), ey = HY + yy + 1;
+    if (p.glad) { stamp(FACE.glad, ex - 5, ey - 2); continue; } if (p.eye < .22) { stamp(FACE.shut, ex - 5, ey); continue; }
+    const ry = 7.4 * min(1, p.eye), top = 7.4 - ry, gx = (p.gx || 0) * 2 - s * (p.cross || 0) * 2.6, gy = (p.gy || 0) * 2;
+    for (let j = -8; j <= 8; j++) for (let i = -7; i <= 7; i++) {
+      const v = j - top * .6; if ((i / 6.7) ** 2 + (v / ry) ** 2 >= 1) continue;
+      const rim = (i / 5.6) ** 2 + (v / max(1, ry - 1.1)) ** 2 >= 1, pupil = ((i - gx) / 3.5) ** 2 + ((j - gy + .4) / 4.3) ** 2 < 1, q = j - gy * .5;
+      dot(ex + i, ey + j, rim || pupil ? PAINTS.k : q < -2 ? PAINTS.T : q < 3 ? PAINTS.U : PAINTS.V);
+    }
+    if (p.eye > .5) { const a = round(-3 + gx * .5), b = round(-4 + gy * .5), hi = p.shine || PAINTS.w; box(ex + a, ey + b, 3, 3, hi); dot(ex + a + 3, ey + b + 1, hi); dot(ex + a + 1, ey + b + 3, hi); box(ex + a + 5, ey + b + 6, 2, 1, hi); dot(ex + a + 5, ey + b + 7, hi); }
+  }
+  /* nose and mouth */
+  const mx = HX + yx, my = HY + yy;
+  if (p.mouth > .6) stamp(FACE.wow, mx - 3, my + 10); else if (p.mouth > .15) stamp(FACE.oh, mx - 2, my + 10);
+  else stamp(FACE.smile, mx - 4, my + 9, { tint: hex("8a4326") });
+  stamp(FACE.nose, mx - 2, my + 6);
+  if (p.hat !== 0) part("hat", HX + round(yx * .3), HY - round(yy * .3) + round(p.hatY || 0));
+  /* one dark line around the whole kitten; the side towards the tree catches its light */
+  L = home; const { d, w, h } = cat, x0 = X + cat.x, y0 = Y + cat.y, at = (i, j) => i < 0 || j < 0 || i >= w || j >= h ? 0 : d[j * w + i];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = d[j * w + i]; if (c) { dot(x0 + i, y0 + j, rim && (!at(i + 1, j) || !at(i, j - 1) && i > 50) && rim > dither(i, j) ? rimC : c); continue; } if (j + cat.y < 0 && (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1))) dot(x0 + i, y0 + j, INK); }
+  const wx = X + HX + yx, wy = Y + HY + yy, tw = round(p.twitch || 0); for (const s of [-1, 1]) for (const [a, b, c] of [[6, 4 - tw, 0], [10, 11 + tw, 1]]) line(wx + s * 21 + (s < 0 ? -1 : 0), wy + a, wx + s * 33 + (s < 0 ? -1 : 0), wy + b, PAINTS.y);
+}
+
+/* ================= the climb =================
+   The spark goes round the tree eight times. Whatever hangs on the tree has a turn and an angle,
+   and it appears at the moment the spark passes that spot. */
+const TURNS = 8, Y_LOW = 226, Y_TOP = TREE.y - TREE.h + 13;
+const turnOf = p => -PI / 2 + 2 * PI * p + .62 * (cos(2 * PI * p) - 1);          // slower in front, quicker behind
+const helix = a => { const y = Y_LOW - (Y_LOW - Y_TOP) * (a + PI / 2) / (2 * PI * TURNS), g = girth(y) * .95; return [TREE.x + g * sin(a), y + g * .2 * cos(a), cos(a)]; };
+const passes = (n, a) => { let lo = n - .1, hi = n + 1.1; const want = 2 * PI * n + a; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (turnOf(m) < want) lo = m; else hi = m; } return T.climb + (T.jump - T.climb) * lo / TURNS; };
+const turnAt = (x, y) => { const g = girth(y) * .95, a = Math.asin(clamp((x - TREE.x) / g, -.98, .98)); return [clamp(floor((Y_LOW + 14 - y + g * .2 * cos(a)) / ((Y_LOW - Y_TOP) / TURNS)), 0, TURNS - 1), a]; };
+
+/* snow lies on the ends of the branches */
+const DRIFTS = TIPS.filter(p => p.u < .97 && p.r < .86).map((p, i) => { const x = TREE.x + p.x, y = TREE.y + p.y, [n, a] = turnAt(x, y); return { x, y, w: 2 + round((p.len / TREE.w) * 6 + p.r * 3), way: p.sx > .25 ? -1 : p.sx < -.25 ? 1 : i % 2 ? 1 : -1, slope: .28 * abs(p.sx), t: passes(n, a) + .04 + p.r * .12, r: p.r, i }; });
+/* fairy lights on a gold thread */
+const GLASS = [["ffe9a8", "ffc24a"], ["ffb09a", "ff4f3d"], ["ffe9a8", "ffc24a"], ["cfe4ff", "6fa8ff"], ["ffe9a8", "ffc24a"], ["ffd0e0", "ff7fa8"]].map(c => c.map(hex)), BULBS = [], THREAD = [];
+for (let n = 0; n < TURNS; n++) {
+  let run = 3, last = null; for (let a = -1.5; a <= 1.5; a += .006) { const [x, y] = helix(2 * PI * n + a), X = round(x), Y = round(y); if (last && X === last[0] && Y === last[1]) continue; run += last ? hypot(X - last[0], Y - last[1]) : 0; last = [X, Y]; const t = passes(n, a); THREAD.push([X, Y, t, THREAD.length]); if (run > 8.4) { run = 0; BULBS.push({ x: X, y: Y + 1, t, c: GLASS[BULBS.length % 6], p: R(BULBS.length + 40) * 6.28, s: .7 + R(BULBS.length + 90) }); } }
+}
+/* things to hang: turn, angle, kind, size, colours */
+const HUNG = [
+  [0, -1.2, "ball", 4, GOLD], [0, -.86, "cane"], [0, -.52, "ball", 6, RED], [0, -.19, "cookie"], [0, .13, "ball", 5, PEARL], [0, .45, "bell"], [0, .8, "ball", 5, GOLD], [0, 1.17, "ball", 4, RED],
+  [1, -1.14, "ball", 4, GOLD], [1, -.76, "mitten"], [1, -.3, "ball", 7, RED, "S"], [1, .3, "ball", 7, BLUE, "crystal"], [1, .76, "bow"], [1, 1.14, "ball", 4, PEARL],
+  [2, -1.08, "ball", 5, RED], [2, -.64, "fish"], [2, -.14, "ball", 6, PEARL], [2, .34, "cane"], [2, .74, "ball", 5, GOLD], [2, 1.17, "ball", 4, BLUE],
+  [3, -1, "bell"], [3, -.5, "ball", 5, BLUE], [3, .02, "ball", 6, GOLD, "paw"], [3, .54, "ball", 5, RED], [3, 1.04, "flake"],
+  [4, -.96, "ball", 4, RED], [4, -.4, "flake"], [4, .2, "ball", 5, BLUE], [4, .86, "ball", 4, GOLD],
+  [5, -.72, "ball", 4, GOLD], [5, 0, "ball", 5, RED], [5, .74, "ball", 4, PEARL],
+  [6, -.55, "ball", 4, BLUE], [6, .5, "ball", 4, GOLD], [7, -.45, "ball", 3, PEARL], [7, .6, "ball", 3, RED]
+].map(([n, a, kind, r, C, mark], i) => { const [x, y] = helix(2 * PI * n + a); return { x: round(x), y: round(y) + 2, kind, r, C, mark, t: passes(n, a) + .03, i }; });
+
+function bauble(X, Y, r, C, mark, t, i) {
+  dot(X, Y, GOLD[3]); dot(X, Y + 1, GOLD[2]); if (r > 3) dot(X + 1, Y + 1, GOLD[4]); const cy = Y + 2 + r, n = C.length;
+  fill(X - r, cy - r, X + r + 1, cy + r + 1, (x, y) => (x - X - .5) ** 2 + (y - cy - .5) ** 2 < (r + .25) ** 2, (x, y) => { const u = (x - X) / r, v = (y - cy) / r, l = .62 + u * .34 - v * .42, edge = u * u + v * v > .72; return C[clamp(floor(l * (n - 1) - (edge && l < .75 ? .9 : 0) + .35), 0, n - 1)]; });
+  if (mark) stamp(TOYS[mark], X - floor(TOYS[mark][0].length / 2), cy - floor(TOYS[mark].length / 2), { tint: mark === "paw" ? hex("6b2a0e") : CREAM });
+  if (r > 2) { dot(X + floor(r * .45), cy - floor(r * .55), WHITE); if (r > 3) { dot(X + floor(r * .45) - 1, cy - floor(r * .55), C[n - 1]); dot(X + floor(r * .45), cy - floor(r * .55) - 1, C[n - 1]); } }
+}
+function plus(x, y, r, c, d = c) { dot(x, y, c); for (let i = 1; i <= r; i++) { const k = i < r ? c : d; dot(x + i, y, k); dot(x - i, y, k); dot(x, y + i, k); dot(x, y - i, k); } }
+
+function drawSnow(t) {
+  for (const s of DRIFTS) { const age = t - s.t; if (age < 0) continue; const w = max(1, round(s.w * min(1, age / .22)));
+    for (let i = -1; i < w; i++) { const x = s.x + s.way * i, y = s.y - 1 - round(i * s.slope); dot(x, y, SNOW[3]); if (i < w - 1) dot(x, y + 1, i % 3 ? SNOW[1] : SNOW[2]); if (i > 0 && i < w - 2 && s.r > .3) dot(x, y - 1, SNOW[3]); }
+    if (age < .5) for (let j = 0; j < 3; j++) dot(s.x + (R(s.i * 5 + j) - .5) * 9, s.y + age * 26 * R(s.i * 9 + j), SNOW[2]); }
+}
+function drawTrim(t, bright) {
+  for (const [x, y, at, i] of THREAD) if (t >= at) { dot(x, y, i % 5 < 2 ? GOLD[4] : i % 5 < 3 ? GOLD[3] : GOLD[2]); if (i % 5 < 2) dot(x, y + 1, GOLD[1]); }
+  for (const h of HUNG) { const age = t - h.t; if (age < 0) continue; const y = h.y + (age < .07 ? -2 : age < .16 ? 1 : age < .24 ? 2 : age < .32 ? 1 : 0);
+    if (h.kind === "ball") bauble(h.x, y, h.r, age < .1 ? [WHITE, WHITE, WHITE, WHITE, WHITE] : h.C, age < .1 ? "" : h.mark, t, h.i);
+    else { const m = TOYS[h.kind]; dot(h.x, y, GOLD[3]); stamp(m, h.x - floor(m[0].length / 2), y + 1, age < .1 ? { tint: WHITE } : {}); }
+    if (age < .34) for (let j = 0; j < 6; j++) { const a = j * PI / 3 + h.i, q = 5 + age * 26; dot(h.x + cos(a) * q, y + 6 + sin(a) * q, age < .2 ? GOLD[5] : GOLD[3]); }
+    else { const g = (t * .31 + R(h.i + 700) * 9) % 9; if (g < .28 && h.kind === "ball") plus(h.x + floor(h.r * .45), y + 2 + h.r - floor(h.r * .55), g < .07 || g > .21 ? 1 : 2, WHITE, GOLD[4]); } }
+  for (const b of BULBS) { if (t < b.t) continue; const age = t - b.t, on = .62 + .38 * sin(t * b.s * 2.6 + b.p) + bright + (age < .4 ? 1 : 0); glow(b.x + 1, b.y + 1, on > 1.2 ? 7.5 : 5.4, b.c[1], min(1.5, on * .95)); }
+  for (const b of BULBS) { if (t < b.t) continue; const on = .62 + .38 * sin(t * b.s * 2.6 + b.p) + bright; dot(b.x, b.y - 1, GOLD[1]); box(b.x, b.y, 2, 2, b.c[1]); dot(b.x, b.y, on > .45 ? WHITE : b.c[0]); if (on > .8) { dot(b.x + 1, b.y, b.c[0]); dot(b.x, b.y + 1, b.c[0]); } dot(b.x, b.y + 2, on > .7 ? b.c[1] : GOLD[1]); }
+}
+
+/* the star on top */
+const STAR = { x: TREE.x, y: TREE.y - TREE.h - 5 };
+function drawStar(t) {
+  const age = t - T.star; if (age < 0) return; const pop = age < .12 ? 1.25 : age < .2 ? 1.1 : 1, r1 = 13.4 * pop, r2 = 5.6 * pop, { x: X, y: Y } = STAR;
+  glow(X + .5, Y + .5, 28 + 2 * sin(t * 2.2) + 34 * exp(-age * 2.4), GOLD[3], .62 + 1.3 * exp(-age * 2));
+  fill(X - 17, Y - 17, X + 18, Y + 18, () => true, (x, y) => {
+    const dx = x - X, dy = y - Y; let a = Math.atan2(dx, -dy); if (a < 0) a += 2 * PI; const q = a / (PI / 5), i = floor(q), k = q - i, A = i % 2 ? r2 : r1, Bb = i % 2 ? r1 : r2, th = PI / 5, d = hypot(dx, dy);
+    const edge = A * Bb * sin(th) / (A * sin(k * th) + Bb * sin((1 - k) * th)); if (d > edge) return peek(x, y);
+    if (age < .1) return WHITE; const face = [4, 2, 3, 1, 2, 1, 3, 2, 4, 3][i]; return d > edge - .9 && face < 3 ? GOLD[max(1, face - 1)] : d < 2.8 ? GOLD[5] : GOLD[min(5, face + (d < r2 ? 1 : 0))];
+  });
+  const tw = sin(t * 3.1); if (tw > .6 || age < .5) plus(X + 4, Y - 5, tw > .85 || age < .5 ? 4 : 2, WHITE, GOLD[4]);
+  if (age < .9) for (let i = 0; i < 26; i++) { const a = i * 2.4, q = 10 + outq(age / .9) * (20 + R(i + 60) * 28), k = age / .9; if (k < .4 + R(i + 61) * .6) dot(X + cos(a) * q, Y + sin(a) * q * .9 + k * k * 9, k < .35 ? WHITE : i % 3 ? GOLD[4] : GOLD[3]); }
+}
+
+/* ================= where the spark is =================
+   Returns [x, y, front]; front below zero means it is behind the tree. */
+const NOSE = [52, 224];
+const curve = (a, b, c, k) => [lerp(lerp(a[0], b[0], k), lerp(b[0], c[0], k), k), lerp(lerp(a[1], b[1], k), lerp(b[1], c[1], k), k), 1];
+function sparkAt(t) {
+  if (t < T.wake || t >= T.star) return null;
+  if (t < 1.95) { const k = outq(seg(t, T.wake, 1.95)); return [TREE.x, 243 - 34 * k + 2 * sin(t * 8), 1]; }
+  if (t < 2.92) { const k = smooth(seg(t, 1.95, 2.92)), p = curve([TREE.x, 209], [106, 132], [NOSE[0] + 3, NOSE[1] - 5], k); return [p[0], p[1] + 5 * sin(k * PI * 2) * (1 - k), 1]; }
+  if (t < T.leave) { const k = seg(t, 2.92, T.boop); return [NOSE[0] + 3 - 2 * k, NOSE[1] - 5 + 4 * k + (t > T.boop ? .8 * sin((t - T.boop) * 9) : 0), 1]; }
+  if (t < T.plant) { const k = seg(t, T.leave, T.plant); return curve(NOSE, [110, 108], [TREE.x, 243], k ** 1.25); }
+  if (t < T.climb) return null;
+  if (t < T.jump) { const p = (t - T.climb) / (T.jump - T.climb) * TURNS; return helix(turnOf(p)); }
+  { const from = helix(turnOf(TURNS)), k = seg(t, T.jump, T.star); if (k < .62) { const q = k / .62, a = -PI * .5 - q * PI * 2.25, r = 32 * sin(q * PI * .5 + .001) ** .6; const c = [lerp(from[0], STAR.x, q), lerp(from[1], STAR.y - 24, outq(q))]; return [c[0] + cos(a) * r * (1 - .25 * q), c[1] + sin(a) * r * .75 * q, 1]; }
+    const q = (k - .62) / .38, a = -PI * .5 - PI * 2.25, s = [STAR.x + cos(a) * 24, STAR.y - 24 + sin(a) * 18, 1]; return curve(s, [STAR.x + 2, STAR.y - 74], [STAR.x, STAR.y], q ** 1.5); }
+}
+function drawSpark(t, front) {
+  /* what it drops behind it */
+  for (let i = floor(t * 70), n = 0; n < 78; i--, n++) { const at = i / 70, p = sparkAt(at); if (!p || p[2] < 0 === front) continue; const age = t - at, life = .35 + R(i * 3 + 1) * .75; if (age > life) continue; const k = age / life, x = p[0] + (R(i * 3 + 2) - .5) * (5 + 22 * age), y = p[1] + (R(i * 3 + 3) - .5) * 5 + 20 * age * age; if (k > .55 && (floor(t * 24) + i) % 3 === 0) continue; dot(x, y, k < .22 ? WHITE : k < .45 ? GOLD[5] : k < .7 ? GOLD[4] : k < .88 ? GOLD[3] : GOLD[2]); if (k < .3) dot(x + 1, y, GOLD[4]); }
+  const p = sparkAt(t); if (!p || p[2] < 0 === front) return; const [x, y] = p.map(round), tw = floor(t * 14) % 3;
+  const near = t > 2.8 && t < T.leave + .1; glow(x + .5, y + .5, near ? 10 : 21, GOLD[4], near ? .8 : 1.5); if (!near) glow(x + .5, y + .5, 9, GOLD[5], 2.2);
+  const r = near ? 3 + (tw === 1) : 5 + (tw === 1 ? 2 : tw); if (near) { plus(x, y, r + 1, GOLD[2]); plus(x, y, r, GOLD[3]); box(x - 1, y - 1, 3, 3, GOLD[4]); dot(x, y, WHITE); for (const [a, b] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) dot(x + a, y + b, tw ? GOLD[2] : GOLD[3]); return; }
+  plus(x, y, r, GOLD[5], GOLD[3]); plus(x, y, 2, WHITE); box(x - 1, y - 1, 3, 3, WHITE); for (const [a, b] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) dot(x + a, y + b, tw ? GOLD[5] : GOLD[4]);
+}
+
+/* ================= midnight ================= */
+let RISE = 0; const BLOOM = [135, -62];        // RISE lifts the words on tall screens
+const EMBERS = Array.from({ length: 230 }, (_, i) => { const a = R(i * 5 + 2000) * 2 * PI, s = .28 + .72 * sqrt(R(i * 5 + 2001)); return { vx: cos(a) * s * 124, vy: sin(a) * s * 104 - 6, k: 2 + R(i * 5 + 2002) * .7, fall: 23 + R(i * 5 + 2003) * 13, life: 2.8 + R(i * 5 + 2004) * 2, r: R(i * 5 + 1999) }; });
+const ember = (w, a) => { const e = 1 - exp(-w.k * a); return [BLOOM[0] + w.vx * e, BLOOM[1] + w.vy * e + w.fall * (a - e / w.k) + 1.3 * a * a]; };
+const flashAt = t => t < T.burst ? 0 : exp(-(t - T.burst) * 1.25) * (t < T.burst + .06 ? 1.15 : 1);
+
+function drawRocket(t) {
+  if (t < T.launch || t >= T.burst) return; const at = s => { const k = seg(s, T.launch, T.burst); return [lerp(212, BLOOM[0], k ** 1.3) + 2 * sin(k * 9), lerp(232, BLOOM[1], 1 - (1 - k) ** 1.9)]; };
+  for (let i = floor(t * 110), n = 0; n < 60; i--, n++) { const s = i / 110; if (s < T.launch) break; const age = t - s, p = at(s), k = age / .5; if (k > 1 || k > .5 && (i + floor(t * 30)) % 2) continue; dot(p[0] + (R(i * 3) - .5) * 7 * age * 3, p[1] + age * 16, k < .12 ? WHITE : k < .3 ? GOLD[5] : k < .6 ? GOLD[4] : GOLD[2]); }
+  const p = at(t); plus(round(p[0]), round(p[1]), 2, WHITE, GOLD[4]); glow(p[0], p[1], 12, GOLD[4], 1.3);
+}
+function drawWillow(t) {
+  const a = t - T.burst; if (a < 0 || a > 4.8) return;
+  if (a < .6) { const q = 1 - a / .6; glow(BLOOM[0], BLOOM[1], 132, GOLD[3], 1.25 * q, .95); glow(BLOOM[0], BLOOM[1], 82, GOLD[4], 1.9 * q, .95); glow(BLOOM[0], BLOOM[1], 46 + 24 * a, WHITE, 3.6 * q * q, .95); }
+  const heat = a < .32 ? -4 : a < .5 ? -3 : a < .75 ? -2 : a < 1 ? -1 : a < 1.4 ? 0 : a < 2.1 ? 1 : a < 3 ? 2 : 3;
+  for (const w of EMBERS) {
+    if (a > w.life) continue; const span = min(a, .42 + .62 * a), n = 9 + round(min(1.6, a) * 9), left = 1 - a / w.life; let last = null;
+    for (let i = n; i >= 0; i--) { const q = i / n, p = ember(w, a - span * q), x = round(p[0]), y = round(p[1]); if (last) { const c = heat + floor(q * 4.2) + (left < .25 ? 1 : 0); if (c < 6 && !(a > 1.5 && (R(i * 13 + floor(w.r * 900) + floor(t * 12)) < .1 + q * .42))) line(last[0], last[1], x, y, c < 0 ? WHITE : [GOLD[5], GOLD[4], GOLD[3], GOLD[2], GOLD[1], GOLD[0]][c]); } last = [x, y]; }
+    if (a > .9 && R(floor(w.r * 700) + floor(t * 15)) < .12 && last) plus(last[0], last[1], 1, WHITE, GOLD[4]);
+  }
+}
+
+/* the embers fly up and become the letters */
+const INKED = [], shadeList = [], NAME = LETTERS.find(l => l.gold);
+for (const l of LETTERS) {
+  const on = new Set(), first = INKED.length; l.map.split("/").forEach((row, y) => { let x = 0; for (const m of row.matchAll(/([.abc])(\d*)/g)) { const run = +(m[2] || 1), v = ".abc".indexOf(m[1]); if (v) for (let i = 0; i < run; i++) { on.add(y * 1000 + x + i); INKED.push({ x: l.x + x + i, y0: l.y + y, i: x + i, j: y, u: lerp(l.from, l.to, (x + i) / l.w), h: y / l.h, v, gold: l.gold, k: l.cuts.reduce((b, c, j) => x + i >= c ? j : b, 0) }); } x += run; } });
+  for (let n = first; n < INKED.length; n++) { const p = INKED[n]; if (p.v > 1 && !on.has((p.j + 1) * 1000 + p.i + 1)) shadeList.push(p); }
+}
+/* each pixel gets its moment, and the ember nearest to it on the way */
+const MILK = ramp("ffdfb0 ffedd0 fff8ea ffffff"), EDGE_G = [0, hex("5b3a34"), hex("b0762c")], EDGE_W = [0, hex("4a4272"), hex("a79fc0")];
+function aim(rise) {
+  RISE = rise; BLOOM[1] = -62 - round(rise * .8);
+  INKED.forEach((p, i) => {
+    const r = R(i + 5000), r2 = R(i + 15000); p.y = p.y0 - rise; p.c = p.gold ? p.v < 3 ? EDGE_G[p.v] : step(GOLD, 5.05 - p.h * 2.5, p.x, p.y) : p.v < 3 ? EDGE_W[p.v] : step(MILK, 3.4 - p.h * 3.2, p.x, p.y); p.t = p.gold ? T.name[p.k] - .03 - r * .3 : lerp(22.75, T.merry - .1, p.u) - r * .16 + .1; p.go = p.t - (.72 + r2 * .35); p.fly = p.v > 1 && r2 < (p.gold ? .42 : .36); p.r = r; p.s = null; if (!p.fly) return;
+    let best = 1e9; for (let j = 0; j < 7; j++) { const w = EMBERS[floor(R(i * 7 + j + 30000) * EMBERS.length)], s = ember(w, max(.3, p.go - T.burst)), d = abs(s[0] - p.x) + abs(s[1] - p.y) * .4; if (d < best && s[0] > 14 && s[0] < 256) { best = d; p.s = s; } }
+    if (!p.s) p.s = [p.x, p.y + 40];
+  });
+}
+function drawLetters(t) {
+  if (t < 21.5) return;
+  for (const p of shadeList) if (t >= p.t) { dot(p.x + 1, p.y + 1, NIGHT[0]); }
+  const sweep = ((t - 26) % 5) * 150 - 40;
+  for (const p of INKED) {
+    if (t >= p.t) {
+      dot(p.x, p.y, p.v > 1 && (t - p.t < .1 || p.v > 2 && t > 26 && abs(p.x + p.y * .6 - sweep) < 5) ? WHITE : p.c);
+    } else if (p.fly && t >= p.go) {
+      const at = q => { q = clamp(q); const e = q * q * (3 - 2 * q), b = sin(q * PI); return [lerp(p.s[0], p.x, e) + b * (p.r - .5) * 30, lerp(p.s[1], p.y, e) + b * 9]; }, k = (t - p.go) / (p.t - p.go), a = at(k), b = at(k - .05), c = at(k - .1);
+      dot(c[0], c[1], GOLD[2]); dot(b[0], b[1], GOLD[3]); dot(a[0], a[1], k > .85 || (floor(t * 20 + p.r * 40) & 3) === 0 ? WHITE : GOLD[4]);
+    }
+  }
+  /* a little burst as each letter of her name lands on its note */
+  T.name.forEach((at, i) => { const age = t - at; if (age < 0 || age > .5) return; const l = NAME, x = l.x + (l.cuts[i] + (l.cuts[i + 1] || l.w)) / 2, y = l.y - RISE + 42; for (let j = 0; j < 14; j++) { const a = j * .45 + i, q = 15 + outq(age * 2) * (13 + R(j + i * 20) * 18); if (R(j + i * 31) > age * 1.7) dot(x + cos(a) * q, y + sin(a) * q * .9, age < .2 ? WHITE : GOLD[4]); } });
+  if (t > T.sign) { const s = SIGNED.slice(0, floor((t - T.sign) * 15)), x = 249 - SIGNED.length * 6, y = 24 - RISE; write(s, x + 1, y + 1, NIGHT[1]); write(s, x, y, CREAM); }
+}
+
+/* smaller fireworks far away over the town */
+const SPOTS = [[82, 132], [207, 88], [249, 138], [76, 104], [198, 62], [96, 112], [250, 96], [72, 154]], PAINT = [ROSE, BLUE, GOLD, LEAF, RED, PEARL];
+const popAt = k => k < 13 ? 22.15 + k * .6 + R(k + 800) * .3 : 30.4 + (k - 13) * 1.5 + R(k + 800) * .7;
+function drawPops(t) {
+  if (t < 22) return; const k1 = t < 31 ? 14 : 13 + ceil((t - 30.4) / 1.5) + 1;
+  for (let k = max(0, k1 - 16); k <= k1; k++) { const age = t - popAt(k); if (age < -.45 || age > 1.7) continue; const [x, y] = SPOTS[k % 8], C = PAINT[(k * 5 + floor(k / 6)) % 6], n = C.length, r = 11 + R(k + 820) * 8;
+    if (age < 0) { const q = 1 + age / .45; dot(x + 3 * (1 - q), lerp(236, y, outq(q)), C[n - 1]); dot(x + 3 * (1 - q), lerp(236, y, outq(q)) + 2, C[n - 3]); continue; }
+    if (age < .3) glow(x, y, r + 8, C[n - 2], 1.2 * (1 - age * 3));
+    for (let j = 0; j < 34; j++) { const ring = j < 22 ? 1 : .55, a = j * (j < 22 ? PI / 11 : PI / 6) + k, e = outq(min(1, age * 1.5)) * r * ring, at = q => [x + cos(a) * e * q, y + sin(a) * e * q + 7 * age * age * q], p = at(1), o = at(.82), q = age / 1.6 + R(j + k * 40) * .22; if (q > 1 || q > .55 && (j + floor(t * 20)) % 2) continue; const c = clamp(n - 1 - floor(q * n), 0, n - 1); dot(o[0], o[1], C[max(0, c - 1)]); dot(p[0], p[1], C[c]); } }
+}
+const FLAKES = Array.from({ length: 130 }, (_, i) => ({ x: R(i * 6 + 400) * 350, y: R(i * 6 + 401) * 520, v: 7 + R(i * 6 + 402) * 13, s: R(i * 6 + 403), p: R(i * 6 + 404) * 6.28 }));
+function drawFlakes(t) { for (const f of FLAKES) { const near = f.s > .72, x = ((f.x + t * (1.5 + near * 2) + sin(t * .7 + f.p) * 5) % 350) - 40, y = ((f.y + t * f.v * (near ? 1.5 : 1)) % 520) - 260; if (y > 255) continue; dot(x, y, near ? SNOW[3] : SNOW[f.s > .35 ? 1 : 0]); if (near && f.s > .86) { dot(x + 1, y, SNOW[2]); dot(x, y + 1, SNOW[2]); dot(x + 1, y + 1, SNOW[1]); } } }
+
+/* ================= the kitten's part ================= */
+const SIZE = [[4.75, .11], [5, .33], [5.5, .57], [6, .8], [6.5, 1]];
+const back = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
+const sizeAt = t => { let s = 0, last = 0; for (const [at, to] of SIZE) { s += (to - last) * back(seg(t, at, at + .46)); last = to; } return s; };
+const HEAD = [50, 217], KIT = [50, 268];
+function lookAt(t) {          // the point the kitten has its eyes on
+  if (t < T.wake) return [TREE.x, 242]; if (t < T.plant) { const p = sparkAt(t); return p || [TREE.x, 242]; }
+  if (t < T.climb) return [TREE.x, TREE.y - 6 - TREE.h * sizeAt(t)]; if (t < T.star) return sparkAt(t); if (t < T.midnight - .2) return [STAR.x, STAR.y]; if (t < T.launch) return [96, 90];
+  if (t < T.burst) return [lerp(200, BLOOM[0], seg(t, T.launch, T.burst)), lerp(220, BLOOM[1], outq(seg(t, T.launch, T.burst)))];
+  if (t < 22.6) return BLOOM; if (t < 23.7) return [lerp(20, 250, seg(t, 22.6, 23.6)), -60]; if (t < 26.3) return [lerp(40, 235, seg(t, 23.75, 26)), -10]; return HEAD;
+}
+let petAt = -99;
+function act(t, z) {
+  let gx = 0, gy = 0; for (let j = 0; j < 8; j++) { const p = lookAt(max(0, t - j * .035)); gx += clamp((p[0] - HEAD[0]) / 64, -1, 1) / 8; gy += clamp((p[1] - HEAD[1]) / 58, -1, 1) / 8; }
+  const near = seg(t, 2.75, 3) * (1 - seg(t, T.leave, T.leave + .2)), k = floor(z / 2.7), rapt = (mode !== "gate" && t < 1.4) || (t > 16.4 && t < 19) || (t > 19.7 && t < 26.2), wink = rapt ? 1 : abs(z - (k + .5 + (R(k + 50) - .5) * .7) * 2.7), wide = (t > 4.9 && t < 6.9) || (t > T.star - .1 && t < T.star + .8) || (t > T.burst - .7 && t < 22.6);
+  const petted = z - petAt < 2.2, glad = petted || (t > 26.35 && t < 27.7) || (t > 28.7 && (t < 31 || floor(t / 4) % 2 === 0));
+  const p = { gx: gx * (1 - near), gy: gy * (1 - near) + near * .5, cross: near, eye: wink < .07 && !wide && !near ? 0 : wink < .11 && !wide && !near ? .5 : wide ? 1 : .94, glad, blush: glad ? .55 : .15 + .4 * near, tail: z * (t > 26 ? 2.3 : 1.5) + sin(z * .7), hx: 0, hy: sin(z * 1.9) > .55 ? 1 : 0, ear: 0, mouth: 0 };
+  const jolt = at => { const a = t - at; return a >= 0 && a < .5 ? sin(a * PI * 4) * (1 - a * 2) : 0; };
+  p.ear = 2.4 * (jolt(T.wake) + jolt(T.boop) + jolt(T.midnight) + jolt(20.25) + jolt(T.burst)); p.ear2 = p.ear + (z % 5.3 < .24 ? 2 : 0);
+  if (t > T.boop && t < T.boop + .16) { p.hx = -1; p.hy = -1; p.eye = 1; }
+  if (t > 4.9 && t < 6.9) p.mouth = .5; if (t > T.star && t < T.star + .5) p.mouth = .5; if (t > T.burst && t < 22.4) { p.mouth = 1; p.hy = t < T.burst + .2 ? -2 : -1; }
+  if (petted) { p.hy = sin(z * 14) > 0 ? 1 : 0; }
+  if (t > T.burst && t < 24) p.shine = GOLD[5];
+  drawCat(p, KIT[0], KIT[1], clamp(.12 + .4 * seg(t, 8, 12) + .8 * flashAt(t) + .5 * (t > T.star ? exp(-(t - T.star) * 1.5) : 0)));
+  /* small gold stars go up when the kitten is pleased */
+  const cheer = (from, i, a) => { if (a < 0 || a > 2.4 || a > 2.1 && floor(a * 16) % 2) return; const x = round(from + sin(a * 2.4 + i * 2) * 5), y = round(182 - a * 24); if (a < .15 || a > 2) { plus(x, y + 3, 1, GOLD[4], GOLD[3]); return; }
+    ["...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#."].forEach((s, j) => { for (let q = 0; q < 7; q++) if (s[q] === "#") dot(x - 3 + q, y + j, GOLD[q < 3 ? 4 : q === 3 ? 5 : 3]); }); };
+  if (t > 26.3) for (let i = max(0, floor((t - 29) / .95)); i < (t - 26.3) / .95; i++) cheer(30 + R(i + 900) * 34, i, t - 26.4 - i * .95);
+  if (z - petAt < 4) for (let i = 0; i < 5; i++) cheer(28 + i * 10, i, z - petAt - i * .25);
+}
+
+/* ================= small warm things ================= */
+function flame(z) {
+  const s = round(sin(z * 7.3) * .6 + sin(z * 12.1) * .5), tall = 6 + (sin(z * 9.7) > .3 ? 1 : 0), X = 249, Y = 248; dot(X, Y, INK);
+  glow(X + .5, Y - 4, 17 + sin(z * 8) * 1.2, AMBER[4], 1.05); for (let i = 0; i < tall; i++) { const k = i / tall, w = k < .2 ? 1 : k < .6 ? 1 : 0, o = k > .5 ? s : 0; for (let j = -w; j <= w; j++) dot(X + j + o, Y - 1 - i, j === 0 && k < .65 ? AMBER[5] : k < .75 ? AMBER[4] : AMBER[3]); } dot(X, Y - 1, BLUE[3]);
+}
+function steam(z) { for (const [X, q] of [[212, 0], [229, .37]]) for (let i = 0; i < 12; i++) { const k = (z * .2 + q + i / 12) % 1; glow(X + sin(k * 5.6 - z * .8 + q * 9) * (.6 + k * 4.4), 249 - k * 30, 2 + k * 3.4, SNOW[3], (1 - k) ** 1.2 * 1.5 * min(1, k * 9), 1.25); } }
+
+/* ================= one frame ================= */
+let mode = "gate", screen, still, drift = 0;            // drift keeps snow and flames moving before the film starts
+function build(x, y, w, h) {
+  screen = layer(x, y, w, h); const tmp = L; still = { sky: layer(x, y, w, h), moon: layer(x, y, w, h), town: layer(x, y, w, h), room: layer(x, y, w, h), front: layer(x, y, w, h), v: new Float32Array(w * h), near: new Float32Array(w * h) };
+  L = still.sky; for (let j = 0; j < h && y + j < 262; j++) for (let i = 0; i < w; i++) { const v = skyAt(x + i, y + j); still.v[j * w + i] = v; still.near[j * w + i] = 6 * exp(-hypot(x + i - BLOOM[0], (y + j - BLOOM[1]) * .9) / 130); L.d[j * w + i] = step(NIGHT, v, x + i, y + j); }
+  L = still.moon; paintMoon(); GLINTS.length = WINDOWS.length = 0; L = still.town; paintTown(); L = still.room; paintRoom(); L = still.front; paintFront(); L = tmp;
+}
+/* copy a painted layer onto the frame; warm is how much of the firework's light falls on it */
+const lay = (s, warm = 0) => { const a = s.d, b = L.d, w = L.w; if (warm < .04) { for (let i = 0; i < a.length; i++) if (a[i]) b[i] = a[i]; return; }
+  for (let j = 0, i = 0; j < L.h; j++) { const y = L.y + j, k = y > FLOOR ? warm * exp(-(y - FLOOR) / 14) : warm; for (let e = i + w; i < e; i++) if (a[i]) b[i] = k > BAYER[(j & 3) << 2 | i % w & 3] ? mix32(a[i], GOLD[4], .2) : a[i]; } };
+const DAWN = ramp("0b0718 1a0f28 33183c 54244e 7c3553 a54d52 c86c4e e19058 f2b76e f9d68f fff1c0");
+const LIFT = [0, 1, 2, 3, 4].map(k => NIGHT.map((c, i) => mix32(c, DAWN[i], k / 4)));
+function frame(t) {
+  const z = t + drift, f = calm ? 0 : flashAt(t); L = screen; const { x: X, y: Y, w, h } = L, end = Y + h;
+  L.d.set(still.sky.d);
+  if (f > .02) for (let j = 0; j < h && Y + j < 262; j++) for (let i = 0; i < w; i++) { const x = X + i, y = Y + j, o = j * w + i, k = f * still.near[o], up = k + dither(x + 2, y + 1) | 0; L.d[o] = step(LIFT[up > 4 ? 4 : up], still.v[o] + k, x, y); }
+  for (const s of STARS) { if (t > 22 && s.y > -136 - RISE && s.y < 20 - RISE && s.x > 14 && s.x < 254) continue; const b = s.b + .3 * sin(z * s.s + s.p); if (b < .12) continue; dot(s.x, s.y, b > .86 ? WHITE : b > .5 ? SNOW[1] : NIGHT[7]); if (s.b > .93 && b > .95) plus(s.x, s.y, 1, WHITE, SNOW[0]); }
+  lay(still.moon); drawPops(t); lay(still.town, f * .8);
+  for (const [a, b, c, d, on, at] of WINDOWS) { const lit = t > at !== !!on; box(a, b, c, d, lit ? AMBER[4] : STONE[0]); }
+  if (t > T.midnight) { const k = t < 29 ? .13 : .13 * max(.15, 1 - (t - 29) / 4), q = floor(z * 12); GLINTS.forEach(([a, b, r], i) => { if (R(i * 3 + q * 977) < k * .55) { dot(a, b, WHITE); if (r < .3) { dot(a + 1, b, AMBER[5]); dot(a - 1, b, AMBER[5]); } } }); }
+  if (t > T.midnight - .02) { const a = t - T.midnight, k = exp(-(a % .75) * 4) * (a < 9 ? 1 : 0); glow(CLOCK.x + .5, CLOCK.y + .5, 30, GOLD[5], .4 + k); }
+  clockHands(t);
+  drawFlakes(calm ? 100 + z * .25 : z + 100); drawRocket(t); drawWillow(t); drawLetters(t);
+  lay(still.room, f * .9);
+  /* the seed wakes up */
+  if (t > .3 && t < 5) { const k = t < T.plant ? seg(t, .3, T.wake) * (t < T.wake ? .6 + .4 * sin(z * 9) : max(0, 1 - (t - T.wake) * 1.4)) : 1.4 * (1 - seg(t, T.plant, 5)); if (k > 0) glow(TREE.x + .5, 241, 24, GOLD[4], k * 1.5, .7); }
+  drawSpark(t, false);
+  const size = sizeAt(t); if (size > 0) { growFir(size); let lit = .9 * f + (t > T.star ? .55 * exp(-(t - T.star) * 1.9) : 0); for (const [at] of SIZE) if (t > at) lit += .38 * exp(-(t - at) * 5) * (t < 8 ? 1 : 0); drawFir(calm ? lit * .4 : lit); }
+  for (const [at] of SIZE) { const a = t - at; if (a > 0 && a < .7) for (let i = 0; i < 16; i++) { const q = i / 15 * PI, v = 32 + R(i + at * 90) * 42; if (R(i + at * 70) > a * 1.3) dot(TREE.x + cos(q) * v * outq(a * 1.4) * .9, 240 - sin(q) * v * outq(a * 1.4) * .7 + 30 * a * a, a < .2 ? WHITE : a < .45 ? GOLD[4] : GOLD[3]); } }
+  drawSnow(t); drawTrim(t, (t > T.star ? .45 * exp(-(t - T.star) * .9) + .08 : 0) + f * .4); drawStar(t);
+  lay(still.front, f * .7); steam(z); flame(z); act(t, z); drawSpark(t, true);
+  /* the table shows it all again, upside down */
+  const d = L.d; for (let y = FLOOR + 1; y < EDGE; y++) { const s = 2 * FLOOR - 1 - y; const far = y - FLOOR, k = floor((.5 * exp(-far / 30) + .062) * 9 + [.1, .72, .35, .55][y & 3]) / 9; if (k <= 0) continue; const slip = round(sin((y >> 1) * 1.7 + z * 1.3) * min(2.4, far / 24)); for (let i = 0; i < w; i++) { const q = i + slip; if (q >= 0 && q < w) { const o = (y - Y) * w + i; d[o] = mix32(d[o], d[(s - Y) * w + q], k); } } }
+}
+
+/* ================= the page ================= */
+const $ = id => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d"), score = $("score"), shot = /[?&]shot/.test(location.search); let art, img, zoom = 1, view;
+if (shot) document.body.classList.add("shot");
+function fit() {
+  /* 270 by 480 art pixels fill a 9:16 screen; taller screens get more sky and table, wider ones more curtain */
+  const dpr = window.devicePixelRatio || 1, dw = round(innerWidth * dpr), dh = round(innerHeight * dpr), s = min(dw / 270, dh / 446); zoom = max(1, floor(s)); const soft = zoom / s < .86 || s < 1;   // a screen that sits between two whole zooms gets the bigger one, shrunk to fit
+  if (soft) zoom = ceil(s); const real = soft ? s : zoom, vw = min(560, ceil(dw / real)), vh = min(760, ceil(dh / real)), extra = max(0, vh - 480), up = round(extra * .6);
+  view = { x: -floor((vw - 270) / 2), y: TOP - up, w: vw, h: vh }; aim(round(min(up, 100) * .4)); build(view.x, view.y, vw, vh);
+  art = document.createElement("canvas"); art.width = vw; art.height = vh; img = art.getContext("2d").createImageData(vw, vh); view.px = new Uint32Array(img.data.buffer);
+  cv.width = vw * zoom; cv.height = vh * zoom; cv.style.width = vw * real / dpr + "px"; cv.style.height = vh * real / dpr + "px"; cv.style.imageRendering = soft ? "auto" : ""; view.css = real / dpr;
+  const put = (k, rows) => document.documentElement.style.setProperty(k, rows * view.css + "px"); put("--sky", 30 - view.y); put("--table", view.y + vh - FLOOR);
+}
+function paint(t) { frame(t); view.px.set(screen.d); art.getContext("2d").putImageData(img, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, cv.width, cv.height); }
+
+let t0 = performance.now(), clock = 0, lastAudio = 0, lastStamp = 0;
+function now(stamp) {
+  if (mode === "gate") { drift = (stamp - t0) / 1000; return 0; }
+  /* the music leads; between its coarse ticks the screen clock fills in */
+  const run = (stamp - lastStamp) / 1000; lastStamp = stamp; clock += min(.1, max(0, run));
+  if (!score.paused && !score.ended) { const a = score.currentTime; if (abs(a - clock) > .12) clock = a; else clock += (a - clock) * .06; }
+  return clock;
+}
+let raf = 0, over = false;
+function tick(stamp) { const t = now(stamp); paint(t); if (t > T.end + .6 && !over) { over = true; $("after").classList.add("on"); } raf = requestAnimationFrame(tick); }
+/* phones may not go dark in the middle of the film */
+const awake = () => { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} };
+function start() { awake(); $("gate").classList.add("off"); $("after").classList.remove("on"); over = false; mode = "film"; clock = 0; lastStamp = performance.now(); score.currentTime = 0; const p = score.play(); if (p) p.catch(() => {}); cv.focus && cv.focus(); }
+$("gate").onclick = start; $("again").onclick = start;
+$("snd").onclick = () => { score.muted = !score.muted; $("snd").setAttribute("aria-pressed", score.muted); $("snd").setAttribute("aria-label", score.muted ? "Play the music" : "Mute the music"); };
+cv.onclick = e => { if (mode !== "film") return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / view.css + view.x, y = (e.clientY - r.top) / view.css + view.y; if (x > 8 && x < 86 && y > 178 && y < 272) petAt = clock + drift; };
+document.addEventListener("visibilitychange", () => { if (shot) return; if (document.hidden) { cancelAnimationFrame(raf); if (mode === "film" && !score.ended) score.pause(); } else { lastStamp = performance.now(); if (mode === "film") awake(); if (mode === "film" && clock < score.duration - .1) score.play().catch(() => {}); raf = requestAnimationFrame(tick); } });
+let wait = 0; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { fit(); if (shot) paint(clock); }, 120); });
+fit();
+window.film = { duration: T.end, clock: () => clock, view: () => view, ready: Promise.resolve(true), seek(t) { cancelAnimationFrame(raf); mode = "film"; clock = t; drift = 0; paint(t); } };
+if (shot) film.seek(0); else raf = requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
