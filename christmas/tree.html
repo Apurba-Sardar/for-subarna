@@ -2,14 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>A tree for Subarna</title>
-<meta name="claude:search" content="A pixel-art Christmas film for Subarna, from Apurba. Five minutes to midnight, a ginger kitten in a Santa hat sits at a window over a snowy city. A golden spark wakes in an empty pot, a tree grows, the spark climbs it laying snow, fairy lights and baubles and becomes the star. At midnight a golden firework falls and its embers write Merry Christmas Subarna.">
+<title>A little luck for Subarna</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060517">
-<meta name="description" content="Five minutes to midnight: a kitten, a spark and a Christmas tree.">
+<meta name="description" content="A kitten, one small spark, and a tree that keeps growing.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="A tree for Subarna">
-<meta property="og:description" content="Five minutes to midnight: a kitten, a spark and a Christmas tree.">
+<meta property="og:title" content="A little luck for Subarna">
+<meta property="og:description" content="A kitten, one small spark, and a tree that keeps growing.">
 <meta property="og:image" content="https://apurba-sardar.github.io/for-subarna/christmas/card-tree.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <!-- The lettering on the buttons is Pixelify Sans (SIL Open Font License). Every picture is drawn by the code below. -->
@@ -29,40 +28,49 @@ button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highligh
 #gate div { position: absolute; left: 0; right: 0; top: 0; height: var(--sky, 40%); display: grid; align-content: center; justify-items: center; gap: 14px; padding: calc(20px + env(safe-area-inset-top)) 24px 0; text-shadow: 0 2px 0 #060517, 2px 0 0 #060517, -2px 0 0 #060517, 0 -2px 0 #060517; }
 #gate h1 { font-size: clamp(30px, 9.4vw, 44px); line-height: 1.12; font-weight: 600; text-wrap: balance; }
 #gate p { font-size: 19px; color: #e6d3e6; max-width: 25ch; text-wrap: balance; }
-#gate button { position: absolute; left: 50%; bottom: calc(clamp(8px, var(--table, 116px) / 2 - 34px, 60px) + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+#gate button, #next { position: absolute; left: 50%; bottom: calc(clamp(8px, var(--table, 116px) / 2 - 34px, 60px) + env(safe-area-inset-bottom)); transform: translateX(-50%); }
 #gate.off { opacity: 0; visibility: hidden; }
 @media (max-height: 520px) { #gate { background: #060517b0; } #gate div { height: 62%; } }
 .key { appearance: none; min-height: 56px; padding: 10px 28px 12px; border: 0; background: var(--gold); color: #3a1420; font-size: 22px; white-space: nowrap; font-weight: 600; text-decoration: none; box-shadow: inset 0 4px 0 #fff0b5, inset 0 -4px 0 #eda43f, 0 4px 0 #b8661f, 4px 0 0 #b8661f, -4px 0 0 #b8661f, 0 8px 0 #5c2c10; }
 .key:hover { background: #ffdc8a; }
-#gate .key:active { transform: translate(-50%, 4px); box-shadow: inset 0 4px 0 #fff0b5, inset 0 -4px 0 #eda43f, 0 4px 0 #b8661f, 4px 0 0 #b8661f, -4px 0 0 #b8661f; }
+.key:active { transform: translate(-50%, 4px); box-shadow: inset 0 4px 0 #fff0b5, inset 0 -4px 0 #eda43f, 0 4px 0 #b8661f, 4px 0 0 #b8661f, -4px 0 0 #b8661f; }
 
 #snd { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 48px; height: 48px; border: 0; background: none; display: grid; place-items: center; }
 #snd svg { width: 26px; height: 26px; shape-rendering: crispEdges; fill: var(--cream); filter: drop-shadow(0 2px 0 #0b0711); }
 #snd[aria-pressed="true"] .on { display: none; } #snd[aria-pressed="false"] .off { display: none; }
-#after { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; opacity: 0; visibility: hidden; transition: opacity .6s steps(6); }
-#after.on { opacity: 1; visibility: visible; }
-#after button, #after a { min-height: 44px; display: inline-grid; place-items: center; padding: 6px 16px 8px; background: #2a1424; color: var(--cream); border: 0; box-shadow: 0 0 0 2px #6d3130; font-size: 16px; text-decoration: none; }
-#after button:hover { background: #42203a; }
-#after a { background: var(--gold); color: #3a1420; font-weight: 600; box-shadow: 0 0 0 2px #b8661f; }
-#after a:hover { background: #ffdc8a; }
-.shot #snd, .shot #after, .shot #gate { display: none; }
-@media (prefers-reduced-motion: reduce) { #gate, #after { transition: none; } }
+/* while the tree grows, its story is told in the empty sky; the wish comes to rest under her name */
+#line, #wish { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; text-shadow: 0 2px 0 #060517, 2px 0 0 #060517, -2px 0 0 #060517, 0 -2px 0 #060517; }
+#line { top: 0; height: var(--sky, 40%); display: grid; place-items: center; padding: calc(40px + env(safe-area-inset-top)) 28px 0; font-size: clamp(26px, 7.6vw, 38px); line-height: 1.18; font-weight: 600; white-space: pre-line; opacity: 0; transition: opacity .35s steps(4); }
+#wish { top: var(--wish); font-size: max(14px, var(--wish-size, 18px)); line-height: 1.22; font-weight: 600; }
+#wish p { opacity: 0; transition: opacity .5s steps(5); } #wish p:last-child { margin-top: .3em; font-size: .86em; font-weight: 400; color: var(--gold); }
+#line.on, #wish .on { opacity: 1; }
+#next, #again { position: fixed; opacity: 0; visibility: hidden; transition: opacity .6s steps(6); } .over #next, .over #again { opacity: 1; visibility: visible; }
+#next { font-size: 21px; padding: 12px 22px 14px; }
+@media (max-height: 520px) { #next { left: 76%; } }
+#again { right: calc(8px + env(safe-area-inset-right)); bottom: calc(clamp(8px, var(--table, 116px) / 2 - 30px, 64px) + env(safe-area-inset-bottom)); width: 48px; height: 48px; border: 0; background: none; display: grid; place-items: center; }
+#again svg { width: 26px; height: 26px; shape-rendering: crispEdges; fill: var(--cream); filter: drop-shadow(0 2px 0 #0b0711); }
+.shot #snd, .shot #next, .shot #again, .shot #gate { display: none; }
+@media (prefers-reduced-motion: reduce) { #gate, #line, #wish p, #next, #again { transition: none; } }
 </style>
 </head>
 <body>
-<main id="film"><canvas id="cv" role="img" aria-label="A pixel-art window at night. A ginger kitten in a Santa hat watches a golden spark grow a Christmas tree and decorate it. At midnight a golden firework falls and writes: Merry Christmas, Subarna."></canvas></main>
+<main id="film"><canvas id="cv" role="img" aria-label="A pixel-art window at night. A ginger kitten in a Santa hat watches a golden spark grow a Christmas tree and decorate it. At midnight a golden firework falls and writes: All the best, Subarna."></canvas></main>
 <button id="snd" aria-pressed="false" aria-label="Mute the music"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 4h3v5H0zM3 3h1v7H3zM4 2h1v9H4zM5 1h2v11H5z"/><path class="on" d="M8 4h1v5H8zM10 2h1v2h-1zM11 4h1v5h-1zM10 9h1v2h-1z"/><path class="off" d="M8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM12 4h1v1h-1zM11 5h1v1h-1zM9 7h1v1H9zM8 8h1v1H8z"/></svg></button>
-<section id="gate"><div><h1>One more, Subarna.</h1><p>It’s five minutes to midnight and the kitten found an empty pot.</p></div><button class="key" id="open">light the tree</button></section>
-<nav id="after" aria-label="After the film"><button id="again">play again</button><a href="garden/">one last gift</a></nav>
+<section id="gate"><div><h1>A little luck,<br>Subarna.</h1><p>You have a new job coming up, so the kitten found an empty pot and one small spark.</p></div><button class="key" id="open">let it grow</button></section>
+<p id="line" aria-live="polite"></p>
+<div id="wish"></div>
+<a class="key" id="next" href="garden/">open the last gift</a>
+<button id="again" aria-label="Play it again"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M4 0h4v1h-4zM11 0h1v1h-1zM2 1h8v1h-8zM11 1h1v1h-1zM1 2h3v1h-3zM8 2h4v1h-4zM1 3h2v1h-2zM9 3h3v1h-3zM0 4h2v1h-2zM7 4h5v1h-5zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM11 7h2v1h-2zM1 8h2v1h-2zM10 8h2v1h-2zM1 9h3v1h-3zM9 9h3v1h-3zM2 10h9v1h-9zM4 11h5v1h-5z"/></svg></button>
 <audio id="score" src="tree.mp3" preload="auto"></audio>
 <script>
 "use strict";
 {
 /* ================= the words =================
    The big lines in the sky are drawn as pixel art further down (LETTERS). */
-const SIGNED = "from Apurba";
+const LINES = [[1, 4.7, "It starts with\none small spark."], [5.1, 9.4, "Then it grows,\na little every day,"], [9.8, 13.7, "one light at a time,"], [14.1, 19, "until the whole city\nlooks up."]];     // from, until, what
+const WISH = ["for your new job", "and everything you’ll grow into.", "from Apurba"];
 /* ================= the beats, in seconds (three beats to a bar of 1.5 s) ================= */
-const T = { wake: 1.5, boop: 3, leave: 3.75, plant: 4.5, grow: 4.95, grown: 7.35, climb: 7.5, jump: 16.5, star: 18, midnight: 19.5, launch: 20, burst: 21, merry: 23.7, name: [23.75, 24, 24.25, 24.5, 25, 25.5, 26], sign: 27.2, end: 30 };
+const T = { wake: 1.5, boop: 3, leave: 3.75, plant: 4.5, grow: 4.95, grown: 7.35, climb: 7.5, jump: 16.5, star: 18, midnight: 19.5, launch: 20, burst: 21, merry: 23.7, name: [23.75, 24, 24.25, 24.5, 25, 25.5, 26], wish: 26.5, end: 30 };
 /* the picture is 270 by 480 art pixels; y counts from an old horizon, so its top edge is at TOP */
 const TOP = -146, TREE = { x: 159, y: 247, h: 203, w: 70 };
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -118,13 +126,6 @@ const PAINTS = { f: "f3a950", h: "ffc67a", s: "d07a2c", t: "a04d1a", w: "fff6e6"
 for (const k in PAINTS) PAINTS[k] = hex(PAINTS[k]);
 const stamp = (rows, x, y, o = {}) => { const w = rows[0].length; for (let j = 0; j < rows.length; j++) { const s = rows[j], sh = o.lean ? round(o.lean * (1 - j / rows.length)) : 0; for (let i = 0; i < w; i++) { const c = s[o.flip ? w - 1 - i : i]; if (c !== "." && c !== undefined) dot(x + i + (o.flip ? -sh : sh), y + j, o.tint || PAINTS[c]); } } };
 
-/* small letters for the signature: five pixels wide, drawn for this film */
-const FONT = {}; {
-  const rows = `A:e hh vhhh|B:uhhuhhu|C:ehggghe|D:uhhhhhu|E:vggugg v|F:vggugg g|G:ehgnhhe|H:hhhvhhh|I:e44444e|J:7222 2ic|K:hikoki h|L:gggggg v|M:hrllhhh|N:hhplj hh|O:ehhhhhe|P:uhhuggg|Q:ehhhlid|R:uhhukih|S:fgge11u|T:v444444|U:hhhhhhe|V:hhhhha4|W:hhhllrh|X:hha4ahh|Y:hha4444|Z:v1248gv
-a:00e1fhf|b:gguhhhu|c:00fgggf|d:11fhhhf|e:00ehvge|f:68s8888|g:00fhhhf1e|h:gguhhhh|i:40c444e|j:20622222c|k:ggikoki|l:c44444e|m:00qllll|n:00uhhhh|o:00ehhhe|p:00uhhhugg|q:00fhhhf11|r:00mpggg|s:00fge1u|t:88s8896|u:00hhhhf|v:00hhha4|w:00hllla|x:00ha4ah|y:00hhhhf1e|z:00v248v`;
-  for (const item of rows.replace(/ /g, "").split(/[|\n]/)) FONT[item[0]] = [...item.slice(2)].map(c => parseInt(c, 32));
-}
-const write = (s, x, y, c) => { for (const ch of s) { const g = FONT[ch] || []; for (let j = 0; j < g.length; j++) for (let i = 0; i < 5; i++) if (g[j] >> 4 - i & 1) dot(x + i, y + j, c); x += 6; } return x; };
 
 /* ================= pixel maps =================
    One letter is one pixel. The kitten is the same one that lives in ./ : ginger, white bib, red bow, borrowed hat.
@@ -693,9 +694,8 @@ function drawFir(light = 0) {
    Script lettering as pixel maps, packed by row: a, b, c are how solid a pixel is, the number is how many in a run.
    from and to are the part of the sweep a line gets; cuts are where its letters begin. */
 const LETTERS = [
-  { x: 39, y: -136, w: 149, h: 64, gold: 0, from: 0, to: 0.36, cuts: [0, 62, 82, 106, 129], map: ".9bc5a.12bc5a.12abc5b/.7bc8b.9c10.9ac10a/.5ac11a.6ac12.7bc12/.4bc13.5bc13a.5bc14/.3bc14.4bc15.4bc15/.2bc15a.2ac16.3ac16b/.ac6b.2bc6a.2c6b.3c7a.2c6a.2bc8/.c6.5c6a.bc5.6c6a.bc4b.5c8/bc5.6c6a.c4b.7c6b.c4b.6bc7/c5.7c6.bc4.8bc5b2c4.7ac7/c4.8c6.c4.9bc5bc4.8ac7/c3a.8c6bc3b.9c6bc3b.8bc6b/.ba.8ac10.10c10.9c7b/.11ac9a.10c9a.9c7a/.11bc9.11c9.10c7/.11bc8b.10ac8b.9ac7/.11c9.11ac8.10bc6b/.11c9.11bc8.10c7b/.11c8a.11c8a.10c7a/.11c8.12c8.11c7.14ac5b.9bc3a.6bc3b.7bc3a.6bc3b.7bc3a.6ac3b/.10ac8.12c8.10ac7.12bc9a.6c5b.4ac6b.5c5b.4ac6b.5c6.5ac5/.10bc7b.11ac7b.10bc6b.11c12a.4bc5a.3bc8.4bc5a.3bc8.4ac5b.5c6/.10bc7.12ac7.11c7a.10c14.4c6.3bc9.4c6.3bc9.4bc5a.5c6/.10c8.12bc7.11c7.10c15.4c6.2bc10.4c6.2bc10.4c6.5ac5b/.10c7b.12c7b.10ac7.9ac7a2c6a.2ac5b.ac11.3ac5b.ac11.3ac6.5bc5a/.10c7a.12c7b.10bc7.9c6b.4c5a.2bc5a.c11b.3bc5a.c11b.3bc5b.5c6a/.9ac7.13c7a.10c7b.8ac6.5c5a.2c6.bc11a.3c6.bc11a.3c6a.4ac6/.9bc7.12ac7.11c7a.8c6a.4ac5.3c6.c4b.bc5a.3c6.c4b.bc5a.3c6.5bc6/.9bc7.12bc7.11c7.9c6.5c5b.3c6bc4.2bc5a.2ac6bc4.2bc5a.2ac6.5c6b/.9c7b.12c7b.11c7.9c6.3ac6.3ac5bc4.3c7abc6bc4.3c7abc7.4bc6b/.9c7a.12c7b.10ac7.8ac6.ac7a.3ac9b.3c19b.3c15b.4c7a/.9c7.13c7a.10ac7.8ac14.5ac9.4bc18.4bc14b.3ac7/.8ac7.12ac7.11bc6b.8ac12b.6bc8b.4ac17b.4ac14b.3c8/.8bc7.12ac7.11ac7.8ac10a.8c9.6bc16.6bc13b.2bc8/.8bc7.12bc7.11ac7.7ac8a.9bc9b.7ac5abc7b.7ac5abc6.bc8b/.8bc6b.12bc6b.12c7b.5ac9a.7ac11a.14bc7a.14bc16b/.8c7a.12c7b.12c9a2bc13ba2b2c13.15ac7.15bc10bc5a/.8c7a.12c7a.12ac42.15ac7.15ac10ac5/.8c7.13c7.14c16.c24a.16c6a.16c9b2c5/.8c7.13c7.15c13b.3c16ac6.17c6.17bc8.bc5/.8bc5b.13bc5b.16c11a.5bc12a.2bc4b.17bc4b.18c7.2c6/.9bc3b.15bc3b.18abc5ba.9abc6b.6bc2b.19bc2b.20bc3b.2ac5b/.138bc6a/.137c8/.136c9/.134ac10/.133ac10b/.132ac5bc5a/.131ac5.bc5/.130ac5.2c6/.130c5.3c5a/.129c5.3ac5/.128bc4a.3bc5/.128c5.4c5b/.127ac4a.3ac5/.127c5.4c5b/.127c5.3bc5a/.127c5.2ac6/.127c5b2c6a/.127c12b/.127c12/.127ac10/.128bc8/.129abc4a" },
-  { x: 27, y: -94, w: 213, h: 47, gold: 0, from: 0.36, to: 1, cuts: [0, 31, 56, 81, 90, 111, 133, 169, 193], map: ".44ac4b/.43c7b/.42c9a/.41c11.75abc3a/.15ab2c6ba.14ac11a.73bc6a/.13bc13b.12c6bc5a.72c9/.11bc17.10bc5.2bc4b.71bc9a/.10c20.9c5b.2ac4b.70bc10b/.8ac21b.7bc5.3ac4a.70c5b2c5/.7bc10ba3bc8.7c5b.3ac4a.69bc4b.2c5/.6bc9a.7c7b.5ac5a.3bc4.70c5.3c5/.5ac8a.10c7.5bc5.4c5.69bc4b.3c4b/.5c8.12c7.5c5b.4c4b.34bc3b.30c5a.3c4b/.4c8.13bc6.4ac5a.3ac4.34c7.28ac5.3ac4a/.3ac7a.13bc6.4bc5.4c5.33c8b.27c6.3bc4/.3c7b.14c7.4c6.3ac4a.33c8b.27c5b.3c5/.2ac7.15c7.4c6.3c5.33ac8b.26ac5a.2ac4a/.2c7b.15c6b.3ac5b.2ac4a.34c8a.26c6.3c5/.2c7.16c6.4bc5a.2c4b.35bc6b.27c6.2bc4/.bc7.16bc4a.4c6.2bc4.37bc4a.28c5b.2c4b/.c7b.17ab2a.5c6.ac4a.70ac5b.c5/.c7a.26c6.c4b.71bc5ac5/ac7.26ac5bc5.55ac4a.11c11.74ac4a/ac7.26ac10.3ac4a.8bc3a.6bc3b.6ac4.11ac5b.7c21.3bc3a.5abc3a.7ac4a.14abc3b.15ac5b/bc7.26bc9a.ac7.7c5b.4ac6b.5c5b.10c6a.6c22a.c5b.4bc6.6c7.12bc7.15c6a/bc6b.26bc8b.ac8a.5bc5a.3bc8.4bc5b.9ac6.7c22abc5a.3c8a.3ac8a.10c13a.9ac6/c7b.26c8b.ac9a.5c6.3bc9.4c6a.9c6a.7c22.c6.3c9a.2ac9b.8ac15.9c6b/c7b.26c7b.ac10a.5c6.2bc10.4c6.9ac6.8bc19b.2c6.2c10a.2c10a.7ac16.8ac6/c7b.26c7.2c11.5ac5b.ac11.3ac6.9c7.10a2bc6a8.3ac5b.bc10.2c11a.7c8b.ac5b.8c7/c7b.26c6.2bc11.5bc5a.c11b.3bc6.8ac7a.11bc5b.11bc5a.c11.bc11.7bc7.3bc5a.8c7a/c8.26c6.ac12.5c6.bc11a.3c6b.8c9.11bc5b.11c6.c5bc6.c12.6ac7.4c6a.7bc8/bc7.26c6.c4b.bc5b.5c6.c4b.bc5a.3c6a.7ac9b.10bc5b.11c6ac4.2c5b2c4.ac5b.6c7.5c6.8c9b/ac7.26c6ac4.2bc5a.5c6bc4.2bc5a.2ac6.8c11a.9bc5b.11c6bc3a.2c5bc4.2bc5b.5ac6a.4ac6.7c11a/.c7b.24ac10a.2c6.5ac5bc4.3c7abc7.7ac12.9bc5b.10ac10.2ac9a.2bc5a.5bc6.5bc5b.6ac12/.c8.24ac9b.3c6.5ac9b.3c16.7c5.c8.8c6b.10ac9.3ac9.3c6.6c6b.5bc5b.6c5ac8/.bc7b.23ac9.4c6.5ac9.4bc14b.6c5b.2c7a.5ac8.10ac9.3bc8a.3c6.6c6a.5c6a.5c5b.2c7a/.2c8a.22ac9.3ac5b.5bc8b.4ac14b.5bc5.3ac7.5c9.10bc8a.3bc8.4c5b.5ac6.6c6.5bc5.3ac7/.2bc8.22bc8a.3bc5a.5c9.6bc13a.4ac5a.4c7a.3c10a.9bc8.4c8a.3ac5b.5c7.5bc6.4ac5a.4c7a/.3c9a.18bc10.4bc5a.4c9b.7ac5abc5b.4c6.5ac6a.2c11b.8ac8b.4c8.4bc5a.4c8.5c7.4c6.5ac6a/.3ac10a.13bc12b.4c6a.3c10a.14bc5b.3c6.7c6a2c6bc6b.6bc9a.4c7b.4bc5b.3c9a.3bc7.3c6a.6c6a/.4ac12b2a3b3c16a.4c7abc11.15ac6bac6b.2c18a2c8ba2bc11.5c7a.4c7abc11bac9bac7.2c11a/.5ac35.5c20.16c13b.2c18b.2c22b.5c7.5bc38.2c12/.7c33b.5bc18a.16c12b.2bc17a.4c21a.5c7.5bc12bc11b2c11.2bc11b/.8ac24bc6a.6c11.c6.17ac10a.3bc16a.5ac13bc6.6bc5b.6c11a.bc10.2c9b.3bc11/.10ac19b.3c5b.7bc8b.2bc4b.18bc8.5ac14a.9c11a.bc4b.7c5.7ac8b.4bc7b.4c7a.4ac10a/.13ab2c8b2a.7ac3a.9ac5b.5bc2b.20ac5a.7bc8a2.14abc5ba.4bc2b.8ac3a.8ac5b.7ac4ba.6bc3b.7bc8a/.99ac5b.95ac5b" },
-  { x: 16, y: -47, w: 235, h: 64, gold: 1, from: 0, to: 1, cuts: [0, 45, 76, 108, 140, 174, 204], map: ".95bc4b/.93bc8a/.92c11/.91c13/.90c14a/.89bc14b/.20b2c9b2a.54ac16/.16abc18a.51c8bc8/.14bc23a.48ac7a.2c7/.12ac27.47c7b.3bc6/.11c30a.44bc7.4bc6/.10c32a.43c7b.4bc6/.9c34.42ac7a.4bc6/.8c15b3ab3c14.41c8.5bc6/.7bc11ba.11bc11.41c7b.5bc6/.7c10b.16bc9b.39bc7a.5c6b/.6bc9b.18bc9.39c8.6c6a/.6c10.20c9.39c8.5ac6/.5ac9.21c9.38bc7b.5bc6/.5bc9.21c9.38c8a.5c6b/.5c9b.21c9.38c8.5ac6/.5c9b.21c9.37ac8.5bc6/.5c9b.21c9.37bc7b.5c6a/.5c10.21c8b.37c8b.4bc6/.5c10a.20c8a.37c8a.4c6a/.5bc10.20c8.37ac8.4bc6/.5ac11.20c6.38bc8.4c6/.6c12.20bc2b.39bc8.3ac5b/.6bc12a.61c8b.3c6/.7c14a.59c8b.2ac5/.7bc15b.57c8a.2c5a/.8bc16ba.53ac8a.bc4b/.9c19a.24ac5.10bc4a.5bc8.2c6ba.25abc4a.17ac5.10bc4a.9ac5.10bc4a.20abc4a/.10bc19b.21bc6b.8c7.5bc8.bc9b.20abc8.16c7a.7bc7b.7c7a.7c8b.16abc8/.11ac20b.18ac7b.7bc7.5c9.c12.18bc10b3cba.9bc7.6ac10.6bc7.6ac10.15bc15a/.13bc20b.16c8a.7c7b.5c9bc13.15ac18a.8c8.5bc11a.5c8.5bc11a.12ac18/.15bc20b.14c8.8c7b.5c24.13ac19b.7ac8.4bc12a.4ac8.4bc12a.11ac19b/.17bc20.12ac8.7bc7a.5c24b.11ac20b.7bc7b.3ac13a.4bc7b.3ac13a.10ac20b/.19ac19.11bc7b.7c8.6c25a.9ac10ba.c8b.7c8a.2ac14.5c8a.2ac14.10ac10ba.c8b/.21abc17.10c8a.7c8.6c12a.2c11.9c10.4c8a.7c8.3c15.5c8.3c15.10c10.4c8a/.24bc15b.9c8.7ac8.6c11.3ac11.8c9b.5c8.7ac8.2bc15.4ac8.2bc15.9c9b.5c8a/.26ac14.8ac8.7c8b.5ac10.4ac11a.6ac9.5ac8.7bc7b.ac15b.4bc7b.ac16.8ac9.5ac8/.4aba.21ac12b.7bc8.7c8a.5ac9b.4ac11b.6c9.6bc8.7bc7a.c7bc8a.4bc7a.c7bc8b.8c9.6bc8/.2bc5b.21bc11.7c8b.6ac8.6ac9.6c12.3abc9a.6c8b.7c8.ac6.2c8a.4c8.ac6.2c8a.7bc8a.6c9/.ac7a.21bc10a.6c8a.6c9.6ac9.6c26.7c8a.7c8.c6.3c8a.4c8.c6.3c8.8c9.7c8b/.c8b.22c10b.6c8.7c8b.6ac8b.6bc24a.7c8a.7c8ac5a.3c8a.3bc8ac5a.3c8.7ac8a.7c8b/ac8b.22ac9b.5ac8.6bc8b.7c8a.7c24.7ac8.7ac14.4c9b2c16.3ac8.7bc8.7ac8a/bc8b.23c9b.5ac8.6c9a.7c8a.7ac22b.7bc8.7ac13.5c26.4ac7b.7c8b.7bc8/bc8a.23c9b.5bc7b.5bc9.8c8a.8bc21a.7c9.7bc12b.5c25b.4bc7a.7c8a.7c9/bc8a.23c9b.5bc7b.5c10.8c8a.9bc20.8c8b.7bc12.6c25.5c8.7ac8.8c9/bc8.24c9a.5bc7b.4bc9b.8c8a.10c20.8c8a.7bc11b.6ac24.5c8.7bc8.7ac9/bc8a.22ac9.6bc7b.3ac10b.7ac8b.9ac7ba3bc8.7ac8a.7c12a.7c23a.5c8.7bc8.7c9b/bc8b.22c10.6bc7b.3c11a.6ac10.9bc7.4bc8.7c9.7bc12.9c22.5ac7b.7c9.7c9b/ac9a.20c10b.6c9.ac12a.5ac11.9c7b.4bc8.6ac9.6bc12b.10abc5b.bc10b.5bc7b.6c10.6bc9b/.c10a.17ac11.7c23a.4ac12b.7c8a.4bc8.6c10.5bc13.20bc10.6bc7b.5c11.6c10b/.bc11a.13ac12b.7bc14bc7b.3ac14b.5c9.5ac8b.4bc10a.3bc14.20bc10.6c9.4c12b.4c11a/.2c15b3a2b3c15.8bc14ac8b2c18babc9a.5ac10b2c13b2c15b.20bc9b.6c10b2c15abc12a/.2bc36.9ac13b.c40.7c42a.20ac9a.6bc40a/.3c35.11c13.2c17a2c20.8bc16ac24.21ac9.7bc40a/.4bc32.12c12b.2bc15a.2bc18.10c15b.c23b.22c8b.7ac30b2c8a/.5ac29a.14c11.3ac14a.4c17a.10ac13b.2ac13.c8a.22c8a.8c15b.bc12.bc8a/.7bc25b.16bc9.5c13.7c15.13bc12.4bc10b.2ac7.23ac7.9ac13a.3bc10a.ac8/.9abc19ba.19bc7.7c10a.9bc11b.15ac9b.6bc8a.4c6b.24c6b.10ac10b.6bc8a.3c7b/.12a2bc10b2a.24ac4b.9bc5ba.13abc5ba.19bc5b.10bc4a.7bc3a.26bc3a.13bc5ba.10bc4b.6bc4a" }
+  { x: 22, y: -141, w: 200, h: 40, gold: 0, from: 0, to: 1, cuts: [0, 29, 44, 57, 68, 84, 103, 120, 131, 150, 166, 181], map: ".39ac3b.8ac3b.37ac3b.42ac3b/.38bc6.6bc6.35bc6.40bc6/.37bc7a.4bc7a.20ac3b.8bc7b.38bc7b.45ac3b/.36ac9.3ac9.19bc5a.6ac9.37ac9.44bc5a/.16ab2c8ba.7c5bc4.3c5bc4.18bc7.6c5bc4.37c5bc4.43bc7/.13abc16a.3ac4.2c4.2ac4.2c4.17ac8.5ac4.2c4.36ac4.2c4.42ac8/.11ac19b.3c4b.2c4.2c4b.2c4.17c4bc4a.4c4b.2c4.36c4b.2c4.42c4bc4a/.10c21a.2ac4.3c4.ac4.3c4.16bc3b.bc3a.4c4a.2c4.35ac4.3c4.41bc3b.bc3a/.8ac10b2a2b2c6.3bc4.3c4.bc4.3c4.16c4.2ac3a.3bc4.3c4.35c5.3c4.41c4.2ac3a/.7bc7ba.11a2.4c4b.3c4.c4b.3c4.15ac4.2ac3a.3c4b.3c3b.35c4b.3c4.40ac4.2ac3a/.6bc7.9a3.7ac4a.3c4ac4a.3c4.15c4b.2bc3.3ac4a.2ac3a.34ac4a.2ac3b.40c4b.2bc3/.5bc6b.9c5.6bc4.4c3b2c4.4c3b.15c4a.2c4.3bc4.3bc3.35c5.3bc3.41c4a.2c4/.4ac6a.9ac5a.5c5.3ac3ac5.3ac3a.14ac4.3c3b.3c5.3c3b.35c5.3c4.40ac4.3c3b/.4c6a.10bc5.6c4b.3bc3ac4b.3bc3.15c5.2bc3a.3c4b.2bc3.35ac4b.2ac3a.40c5.2bc3a/.3bc5b.11c6.5ac4a.3c4ac4a.3c4.15c4b.2c4.3ac4a.2c3b.35bc4a.2c4.41c4b.2c4/.3c6.12c6.5bc4.3ac3b2c4.3ac3b.14ac4a.bc3.4bc4.2bc3.36bc4a.ac3a.40ac4a.bc3/.2bc5a.12c5b.5c5.3bc3.c5.3bc3.15ac4a2c3b.4bc4.ac3a.36c5.2c3b.41ac4a2c3b/.2c6.12ac5a.5c5.3c4.c5.3c4.15bc4ac3b.5c5.c4.37c5.ac3.42bc4ac3b/.bc5b.12bc5.6c4b.2ac3a.c4b.2ac3a.15c9.6c9.38c5.c3a.42c9/.c6.13c6.5ac4b.2c4.ac4b.2c4.12ac16b.c8a.abc2b.9bc4b.16ac5ac4b.12bc4b.10bc3a.4ac16b/.c6.13c5b.5ac4a.ac3a.ac4a.ac3a.12c18ac7a.bc5b.6ac8a.14bc4bc7a.8ac8a.7bc4a.4c18/ac5b.12ac5a.5bc4a.c4.2bc4a.c4.13c18ac6b.c7b.5bc10.14bc13a.6bc10.7c5.5c18/ac5b.12bc5a.5bc4a2c3a.2bc4a2c3a.13c17.bc6.bc7b.4ac11a.13bc14.5ac11a.5ac4b.5c17/bc5a.12c6.6bc4ac4.3bc4ac4.15a2bc5a6.3bc5.ac8b.4c6abc4b.13c7a.c6b.4c6abc4b.5c5a.6a2bc5a6/bc5a.11ac6.6c5bc3a.3c5bc3a.17ac4b.9bc4.2c9a.3bc4b.3c4b.13c6a.2c7.3bc4b.3c4b.4ac5a.8ac4b/c6.12bc6.6c9.4c9.18bc4b.9c5.bc3ac5.4c5.4c4a.13c6.3c7.2ac5.4c4a.4bc5b.8bc4b/c6.12c6b.6c8.5c8.19bc4b.9c5.c3a.c5.3ac4b.3ac4.14c5b.3bc13b.3ac4.5c7.8bc4b/c6.11ac6b.6c7b.5c7b.19bc4b.9c5bc3.2c5.3bc4a.2ac4b.14c5a.3ac13a.2ac4b.4bc8.7bc4b/bc5a.10c7b.6c7.6c7.20ac4b.9c8.3c4b.3bc4abc6.15c5a.4bc12abc6.4ac9b.6ac4b/bc5b.9ac7b.6bc5.7bc5.21ac4b.9c7b.2ac4a.3bc10b.16bc4a.5bc17b.5c4ac6a.5bc4b/ac6.9c8b.6bc4b.7c5b.22c5.8ac7a.2bc4a.3bc8b.4c2.12bc4a.5c5a2bc8b.6c5.2c6.4ac6/.c6a.7c9b.5ac5b.6c6b.22c5.7ac8.3bc4.4c6ba.5c3a.11ac4b.5c4b.2bc6a.7c5.3bc5a.3c7/.bc6a.5c4bc6.4ac7.5c8.5c2.15c6.5ac8b.3c5.3c7a.5c4a.12c5.4c5.3ac5a.6bc6.4c5b.2c8b.4bcb/.2c7bab2c5.c7b2c10b3c10babc3a.14ac6babc10a.3c5b2c9bab2c5.13bc5b2c5b.4c7bab2c7.5c5bac10babc4/.2ac14a.bc25ac11a.15c19.4c24b.14c12.5ac16.2bc14.c11b/.3bc12a.3c11b.bc10a.bc10.16ac17b.4bc9abc11b.15bc10a.6bc14.2bc14a.ac10a/.4ac10.6c9b.3c9.4bc8.18ac9b.bc4.6c8.3bc9b.17bc8.9ac11b.3c14a.3ac8a/.6abc4ba.8bc5b.6ac4ba.6ac5a.21ac5b.3ac3.8bc3ba.6bc5b.20abc4b.12ac6b.6c12b.7bc4b/.170ac7ba2/.171ac4b" },
+  { x: 17, y: -102, w: 235, h: 64, gold: 1, from: 0, to: 1, cuts: [0, 45, 76, 108, 140, 174, 204], map: ".95bc4b/.93bc8a/.92c11/.91c13/.90c14a/.89bc14b/.20b2c9b2a.54ac16/.16abc18a.51c8bc8/.14bc23a.48ac7a.2c7/.12ac27.47c7b.3bc6/.11c30a.44bc7.4bc6/.10c32a.43c7b.4bc6/.9c34.42ac7a.4bc6/.8c15b3ab3c14.41c8.5bc6/.7bc11ba.11bc11.41c7b.5bc6/.7c10b.16bc9b.39bc7a.5c6b/.6bc9b.18bc9.39c8.6c6a/.6c10.20c9.39c8.5ac6/.5ac9.21c9.38bc7b.5bc6/.5bc9.21c9.38c8a.5c6b/.5c9b.21c9.38c8.5ac6/.5c9b.21c9.37ac8.5bc6/.5c9b.21c9.37bc7b.5c6a/.5c10.21c8b.37c8b.4bc6/.5c10a.20c8a.37c8a.4c6a/.5bc10.20c8.37ac8.4bc6/.5ac11.20c6.38bc8.4c6/.6c12.20bc2b.39bc8.3ac5b/.6bc12a.61c8b.3c6/.7c14a.59c8b.2ac5/.7bc15b.57c8a.2c5a/.8bc16ba.53ac8a.bc4b/.9c19a.24ac5.10bc4a.5bc8.2c6ba.25abc4a.17ac5.10bc4a.9ac5.10bc4a.20abc4a/.10bc19b.21bc6b.8c7.5bc8.bc9b.20abc8.16c7a.7bc7b.7c7a.7c8b.16abc8/.11ac20b.18ac7b.7bc7.5c9.c12.18bc10b3cba.9bc7.6ac10.6bc7.6ac10.15bc15a/.13bc20b.16c8a.7c7b.5c9bc13.15ac18a.8c8.5bc11a.5c8.5bc11a.12ac18/.15bc20b.14c8.8c7b.5c24.13ac19b.7ac8.4bc12a.4ac8.4bc12a.11ac19b/.17bc20.12ac8.7bc7a.5c24b.11ac20b.7bc7b.3ac13a.4bc7b.3ac13a.10ac20b/.19ac19.11bc7b.7c8.6c25a.9ac10ba.c8b.7c8a.2ac14.5c8a.2ac14.10ac10ba.c8b/.21abc17.10c8a.7c8.6c12a.2c11.9c10.4c8a.7c8.3c15.5c8.3c15.10c10.4c8a/.24bc15b.9c8.7ac8.6c11.3ac11.8c9b.5c8.7ac8.2bc15.4ac8.2bc15.9c9b.5c8a/.26ac14.8ac8.7c8b.5ac10.4ac11a.6ac9.5ac8.7bc7b.ac15b.4bc7b.ac16.8ac9.5ac8/.4aba.21ac12b.7bc8.7c8a.5ac9b.4ac11b.6c9.6bc8.7bc7a.c7bc8a.4bc7a.c7bc8b.8c9.6bc8/.2bc5b.21bc11.7c8b.6ac8.6ac9.6c12.3abc9a.6c8b.7c8.ac6.2c8a.4c8.ac6.2c8a.7bc8a.6c9/.ac7a.21bc10a.6c8a.6c9.6ac9.6c26.7c8a.7c8.c6.3c8a.4c8.c6.3c8.8c9.7c8b/.c8b.22c10b.6c8.7c8b.6ac8b.6bc24a.7c8a.7c8ac5a.3c8a.3bc8ac5a.3c8.7ac8a.7c8b/ac8b.22ac9b.5ac8.6bc8b.7c8a.7c24.7ac8.7ac14.4c9b2c16.3ac8.7bc8.7ac8a/bc8b.23c9b.5ac8.6c9a.7c8a.7ac22b.7bc8.7ac13.5c26.4ac7b.7c8b.7bc8/bc8a.23c9b.5bc7b.5bc9.8c8a.8bc21a.7c9.7bc12b.5c25b.4bc7a.7c8a.7c9/bc8a.23c9b.5bc7b.5c10.8c8a.9bc20.8c8b.7bc12.6c25.5c8.7ac8.8c9/bc8.24c9a.5bc7b.4bc9b.8c8a.10c20.8c8a.7bc11b.6ac24.5c8.7bc8.7ac9/bc8a.22ac9.6bc7b.3ac10b.7ac8b.9ac7ba3bc8.7ac8a.7c12a.7c23a.5c8.7bc8.7c9b/bc8b.22c10.6bc7b.3c11a.6ac10.9bc7.4bc8.7c9.7bc12.9c22.5ac7b.7c9.7c9b/ac9a.20c10b.6c9.ac12a.5ac11.9c7b.4bc8.6ac9.6bc12b.10abc5b.bc10b.5bc7b.6c10.6bc9b/.c10a.17ac11.7c23a.4ac12b.7c8a.4bc8.6c10.5bc13.20bc10.6bc7b.5c11.6c10b/.bc11a.13ac12b.7bc14bc7b.3ac14b.5c9.5ac8b.4bc10a.3bc14.20bc10.6c9.4c12b.4c11a/.2c15b3a2b3c15.8bc14ac8b2c18babc9a.5ac10b2c13b2c15b.20bc9b.6c10b2c15abc12a/.2bc36.9ac13b.c40.7c42a.20ac9a.6bc40a/.3c35.11c13.2c17a2c20.8bc16ac24.21ac9.7bc40a/.4bc32.12c12b.2bc15a.2bc18.10c15b.c23b.22c8b.7ac30b2c8a/.5ac29a.14c11.3ac14a.4c17a.10ac13b.2ac13.c8a.22c8a.8c15b.bc12.bc8a/.7bc25b.16bc9.5c13.7c15.13bc12.4bc10b.2ac7.23ac7.9ac13a.3bc10a.ac8/.9abc19ba.19bc7.7c10a.9bc11b.15ac9b.6bc8a.4c6b.24c6b.10ac10b.6bc8a.3c7b/.12a2bc10b2a.24ac4b.9bc5ba.13abc5ba.19bc5b.10bc4a.7bc3a.26bc3a.13bc5ba.10bc4b.6bc4a" }
 ];
 
 /* ================= the kitten ================= */
@@ -890,7 +890,6 @@ function drawLetters(t) {
   }
   /* a little burst as each letter of her name lands on its note */
   T.name.forEach((at, i) => { const age = t - at; if (age < 0 || age > .5) return; const l = NAME, x = l.x + (l.cuts[i] + (l.cuts[i + 1] || l.w)) / 2, y = l.y - RISE + 42; for (let j = 0; j < 14; j++) { const a = j * .45 + i, q = 15 + outq(age * 2) * (13 + R(j + i * 20) * 18); if (R(j + i * 31) > age * 1.7) dot(x + cos(a) * q, y + sin(a) * q * .9, age < .2 ? WHITE : GOLD[4]); } });
-  if (t > T.sign) { const s = SIGNED.slice(0, floor((t - T.sign) * 15)), x = 249 - SIGNED.length * 6, y = 24 - RISE; write(s, x + 1, y + 1, NIGHT[1]); write(s, x, y, CREAM); }
 }
 
 /* smaller fireworks far away over the town */
@@ -989,9 +988,15 @@ function fit() {
   view = { x: -floor((vw - 270) / 2), y: TOP - up, w: vw, h: vh }; aim(round(min(up, 100) * .4)); build(view.x, view.y, vw, vh);
   art = document.createElement("canvas"); art.width = vw; art.height = vh; img = art.getContext("2d").createImageData(vw, vh); view.px = new Uint32Array(img.data.buffer);
   cv.width = vw * zoom; cv.height = vh * zoom; cv.style.width = vw * real / dpr + "px"; cv.style.height = vh * real / dpr + "px"; cv.style.imageRendering = soft ? "auto" : ""; view.css = real / dpr;
-  const put = (k, rows) => document.documentElement.style.setProperty(k, rows * view.css + "px"); put("--sky", 30 - view.y); put("--table", view.y + vh - FLOOR);
+  const put = (k, rows) => document.documentElement.style.setProperty(k, rows * view.css + "px"); put("--sky", 30 - view.y); put("--wish", -31 - RISE - view.y); put("--wish-size", 13.6 + RISE * .07); put("--table", view.y + vh - FLOOR);
 }
-function paint(t) { frame(t); view.px.set(screen.d); art.getContext("2d").putImageData(img, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, cv.width, cv.height); }
+/* the words are ordinary text laid over the picture */
+let told = -1; const tale = $("line"), wish = $("wish"); for (const s of WISH) wish.append(Object.assign(document.createElement("p"), { textContent: s }));
+function tell(t) {
+  const on = mode === "film", i = on ? LINES.findIndex(([a, b]) => t >= a && t < b) : -1; if (i !== told) { if (i >= 0) tale.textContent = LINES[i][2]; tale.classList.toggle("on", i >= 0); told = i; }
+  [...wish.children].forEach((p, k) => p.classList.toggle("on", on && t > T.wish + k * 1.1));
+}
+function paint(t) { tell(t); frame(t); view.px.set(screen.d); art.getContext("2d").putImageData(img, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, cv.width, cv.height); }
 
 let t0 = performance.now(), clock = 0, lastAudio = 0, lastStamp = 0;
 function now(stamp) {
@@ -1002,10 +1007,12 @@ function now(stamp) {
   return clock;
 }
 let raf = 0, over = false;
-function tick(stamp) { const t = now(stamp); paint(t); if (t > T.end + .6 && !over) { over = true; $("after").classList.add("on"); } raf = requestAnimationFrame(tick); }
+function tick(stamp) { const t = now(stamp); paint(t); if (t > T.end + .6 && !over) { over = true; document.body.classList.add("over"); } raf = requestAnimationFrame(tick); }
 /* phones may not go dark in the middle of the film */
 const awake = () => { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} };
-function start() { awake(); $("gate").classList.add("off"); $("after").classList.remove("on"); over = false; mode = "film"; clock = 0; lastStamp = performance.now(); score.currentTime = 0; const p = score.play(); if (p) p.catch(() => {}); cv.focus && cv.focus(); }
+/* the garden is on its way before she asks for it */
+let fetched = false; const fetchAhead = () => { if (fetched) return; fetched = true; for (const f of ["", "petals.js", "garden.mp3", "hand.woff2", "words.woff2", "words-bold.woff2"]) document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: "garden/" + f })); };
+function start() { awake(); setTimeout(fetchAhead, 12000); $("gate").classList.add("off"); document.body.classList.remove("over"); over = false; mode = "film"; clock = 0; lastStamp = performance.now(); score.currentTime = 0; const p = score.play(); if (p) p.catch(() => {}); cv.focus && cv.focus(); }
 $("gate").onclick = start; $("again").onclick = start;
 $("snd").onclick = () => { score.muted = !score.muted; $("snd").setAttribute("aria-pressed", score.muted); $("snd").setAttribute("aria-label", score.muted ? "Play the music" : "Mute the music"); };
 cv.onclick = e => { if (mode !== "film") return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / view.css + view.x, y = (e.clientY - r.top) / view.css + view.y; if (x > 8 && x < 86 && y > 178 && y < 272) petAt = clock + drift; };

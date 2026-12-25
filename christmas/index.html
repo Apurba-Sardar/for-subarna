@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
   <canvas id="cv" role="img" aria-label="A ginger kitten in a Santa hat sits by a Christmas tree, drawn in typed characters. A pen of light writes Merry Christmas Subarna above it."></canvas>
   <button class="spot" id="pet" type="button" aria-label="Pet the kitten" hidden></button>
   <button class="spot" id="flip" type="button" aria-label="Turn the card over" hidden></button>
-  <a id="more" href="garden/" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg>Open one more gift</a>
+  <a id="more" href="tree.html" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg>Open one more gift</a>
   <p class="sr" id="read" aria-live="polite"></p>
   <div id="gate"><button id="open" type="button">Open your gift</button><p>Best with the sound on.</p></div>
   <div class="tools">
@@ -920,8 +920,8 @@ function place() {
   put(petBtn, KX - 29, KY - 82, KX + 34, CARD.y0 - 1); put(flipBtn, CARD.x0, CARD.y0, CARD.x1, CARD.y1);
 }
 function touchable(on) { LIVE.on = on; petBtn.hidden = flipBtn.hidden = again.hidden = more.hidden = !on; if (on) { LIVE.gx = 0; LIVE.gy = -1; lookAt = performance.now(); fetchAhead(); } }      // the kitten looks up at the button
-/* the garden is on its way before she asks for it */
-let fetched = false; function fetchAhead() { if (fetched) return; fetched = true; for (const f of ["", "petals.js", "garden.mp3", "hand.woff2", "words.woff2", "words-bold.woff2"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = "garden/" + f; document.head.append(l); } }
+/* the next gift is on its way before she asks for it */
+let fetched = false; function fetchAhead() { if (fetched) return; fetched = true; for (const f of ["tree.html", "tree.mp3", "pixel.woff2"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = f; document.head.append(l); } }
 const aloud = n => { read.textContent = n.rows.map(r => r.s).join(" "); };
 
 function tick(ms) {
