@@ -39,14 +39,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #gate.off{opacity:0;pointer-events:none}
 #gate p{font:italic 400 clamp(20px,5.6vmin,34px)/1.35 Words,Georgia,serif;margin-bottom:1.1em}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-#gate{cursor:pointer}#gate #nth{font-size:clamp(16px,4.2vmin,24px);color:#ffd58a;margin-bottom:.4em}#gate #wait{font-size:clamp(16px,4.2vmin,24px);margin:0;color:#ffd58a;transition:opacity .5s}#gate.ready #wait{opacity:0}
+#gate{cursor:pointer}#gate #wait{font-size:clamp(16px,4.2vmin,24px);margin:0;color:#ffd58a;transition:opacity .5s}
+#nth{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(20px + env(safe-area-inset-top));font:italic 400 clamp(17px,4.4vmin,22px)/1.2 Words,Georgia,serif;color:#ffd58a;text-shadow:0 0 .4em #05061a;pointer-events:none}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #tools{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;opacity:0;pointer-events:none;transition:opacity .4s}
 #tools.on{opacity:1;pointer-events:auto}
 #tools button{min-width:44px;height:44px;padding:0 14px;border-radius:99px;background:rgba(8,9,28,.62);border:1px solid rgba(255,220,170,.22);font:italic 400 16px/1 Words,Georgia,serif}
 /* this phone wants a touch before it plays any sound */
 .quiet #snd{background:#ffd07a!important;color:#2a1206;font-weight:600!important;box-shadow:0 0 26px rgba(255,190,90,.6);animation:call 1s ease-in-out infinite alternate}@keyframes call{to{transform:scale(1.07)}}
-.shot #tools,.shot #gate,.shot #hint{display:none}
+.shot #tools,.shot #nth,.shot #gate,.shot #hint{display:none}
 /* where the garden cannot be drawn live, the recorded film plays instead */
 #stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#04050f}
 /* wide screens */
@@ -62,9 +63,19 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="end"><span id="merry"></span><span id="name"></span><span id="from"></span></div>
   <div id="hint"></div>
   <div id="tools"><button id="snd" aria-label="Turn sound off">Sound on</button><button id="again" hidden>Play again</button></div>
-  <div id="gate"><div><p id="nth"></p><p id="hello"></p><p id="wait">Growing…</p></div></div>
+  <p id="nth"></p>
+  <div id="gate"><div><p id="hello"></p><p id="wait">Growing…</p></div></div>
 </div>
-<audio id="song" src="garden.mp3" preload="auto"></audio>
+<audio id="song" src="garden.mp3" preload="none"></audio>
+<script>
+/* if the live garden cannot be made on this phone at all, the recorded one plays instead */
+{ let made = false, wanted = false, video; const play = () => video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+  window.film = { begin() { wanted = true; if (video) play(); } }; window.planted = () => { made = true; };
+  addEventListener("error", e => {
+    if (made || video || !(e instanceof ErrorEvent) && e.target.tagName !== "SCRIPT") return; const gate = document.getElementById("gate"); let alone = true; try { alone = !(parent !== window && parent.gifts); } catch (e) {}
+    video = document.createElement("video"); video.src = "garden.mp4"; video.controls = video.playsInline = true; gate.before(video); gate.style.display = "none"; if (alone || wanted) play();
+  }, true); }
+</script>
 <script src="petals.js"></script>
 <script>
 "use strict";
@@ -73,7 +84,7 @@ const WORDS = {
   her: "Subarna",
   from: "Apurba",
   nth: "Gift 3 of 3",
-  open: ["For Subarna.", "Turn your sound on."],
+  open: ["For Subarna."],
   sound: "Tap for sound",
   garden: ["I couldn’t pick one flower for you,", "so I planted all of them."],
   wind: ["Then the wind came through,", "and every flower knew your face."],
@@ -387,17 +398,19 @@ function buildSwarm() {
   d.set([...BINDI, .1, ...BINDI, .165, 4, .5, 0, T.land - .06, .42, .006, .02, T.land - .01, 0, 1, .5, 0, 0, 0, .1, .2], n * 24);
   swarmN = n + 1; return batch(pSwarm, QUAD, [4, 4, 4, 4, 4, 4], d);
 }
-function build() {
-  plant();
+/* in small steps, so that whatever is on the screen meanwhile keeps moving */
+const breathe = () => new Promise(r => setTimeout(r, 24));
+async function build() {
+  plant(); await breathe();
   /* flowers the camera passes close to are drawn petal by petal */
   const path = []; for (let t = 3.4; t < 11.4; t += .12) path.push(V.sub(camPos(t), [0, .3, 0]));
   for (const f of FLOWERS) { f.d = Math.min(...path.map(p => Math.hypot(p[0] - f.x, (p[1] - f.y) * .8, p[2] - f.z))); }
-  const near = FLOWERS.filter(f => f.d < 8.6 && f.d > 1.05).sort((a, b) => a.d - b.d).slice(0, 330), far = FLOWERS.filter(f => f.d > 1.05 && !near.includes(f)), d = [], d2 = [], q = [];
+  const near = FLOWERS.filter(f => f.d < 8.6 && f.d > 1.05).sort((a, b) => a.d - b.d).slice(0, 330), far = FLOWERS.filter(f => f.d > 1.05 && !near.includes(f)), d = [], d2 = [], q = []; await breathe();
   for (const f of near) { if (f.d < 5 && (f.type === "rose" || f.type === "pearl")) f.s *= mix(.70, 1, ss(2, 5, f.d)); const v = 1 + (rnd() - .5) * .3; pushFlower(f.d < (LITE ? 3.1 : 5.4) ? d2 : d, TYPES[f.type], f.x, f.y, f.z, f.s, f.tx, f.tz, f.yaw, f.seed, f.bloom, f.lift, [v, f.type === "rose" || f.type === "marigold" ? .80 + rnd() * .14 : 1 + (rnd() - .5) * .22, 1 + (rnd() - .5) * .22]); if (f.d < 6) pushFlower(d, LEAVES, f.x, f.y, f.z, f.s, 0, 0, f.yaw, f.seed, f.bloom - .4, NEVER); }
-  bNear = batch(pPetal, LITE ? grid(3, 5) : grid(4, 7), PETAL_LAYOUT, new Float32Array(d)); bClose = batch(pPetal, LITE ? grid(6, 10) : grid(8, 14), PETAL_LAYOUT, new Float32Array(d2));
+  bNear = batch(pPetal, LITE ? grid(3, 5) : grid(4, 7), PETAL_LAYOUT, new Float32Array(d)); bClose = batch(pPetal, LITE ? grid(6, 10) : grid(8, 14), PETAL_LAYOUT, new Float32Array(d2)); await breathe();
   for (const f of far) q.push(f.x, f.y, f.z, f.s, NAMES.indexOf(f.type), f.seed, f.bloom, f.lift); bFar = batch(pFar, QUAD, [4, 4], new Float32Array(q));
-  const shots = []; NAMES.forEach((n, x) => [90, 65, 40, 15].forEach((e, y) => shots.push({ cell: y * NAMES.length + x, list: TYPES[n], el: e * Math.PI / 180 }))); atlas = photograph(NAMES.length, 4, 256, shots, false).t; kinds = photograph(3, 2, 256, KINDS.map((list, cell) => ({ cell, list, el: Math.PI / 2 })), true);
-  wingT = wingArt(); cardT = cardArt(); poolT = poolArt(); bSwarm = buildSwarm();
+  const shots = []; NAMES.forEach((n, x) => [90, 65, 40, 15].forEach((e, y) => shots.push({ cell: y * NAMES.length + x, list: TYPES[n], el: e * Math.PI / 180 }))); atlas = photograph(NAMES.length, 4, 256, shots, false).t; await breathe(); kinds = photograph(3, 2, 256, KINDS.map((list, cell) => ({ cell, list, el: Math.PI / 2 })), true);
+  await breathe(); wingT = wingArt(); cardT = cardArt(); poolT = poolArt(); await breathe(); bSwarm = buildSwarm(); await breathe();
   const c = []; for (let i = 0; i < 5200; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 36, x = Math.cos(a) * r, z = Math.sin(a) * r; if (r > 21 && z < 6 && rnd() < .6) continue; c.push(x, -.04, z, .42 + rnd() * .4, .65 + rnd() * .75, Math.floor(rnd() * 4), rnd(), .32 + rnd() * .35); }
   for (let i = 0; i < 150; i++) { const a = rnd() * 6.283, r = 46 + rnd() * 26, x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 22 && Math.abs(x) < 34) continue; const h = 9 + rnd() * 9; c.push(x, -.3, z, h * .34, h, 4 + Math.floor(rnd() * 4), rnd(), .42 + rnd() * .3); }
   bCards = batch(pCard, QUAD, [4, 4], new Float32Array(c));
@@ -488,6 +501,7 @@ const show = (el, k, rise = 12) => { el.style.opacity = k.toFixed(3); el.style.t
 function words(t) {
   let c = -1; CAPS.forEach((k, i) => { if (t >= k[0] && t < k[1]) c = i; }); if (c !== capNow) { capNow = c; if (c >= 0) { P1.textContent = CAPS[c][2][0]; B2.textContent = CAPS[c][2][1]; } }
   if (c >= 0) { const [a, b, , d] = CAPS[c], out = 1 - ss(b - .6, b, t); show(P1, ss(a, a + .7, t) * out); show(P2, ss(a + d, a + d + .7, t) * out); } else { show(P1, 0); show(P2, 0); }
+  $("#nth").style.opacity = (1 - ss(3.4, 4.2, t)).toFixed(3);
   const w = T.words, capK = Math.max(+P1.style.opacity, +P2.style.opacity); $("#dusk").style.opacity = Math.max(capK * .38, ss(w - .2, w + 1.6, t) * .9).toFixed(3); show($("#merry"), ss(w, w + .8, t)); show($("#from"), ss(w + 3.2, w + 4.0, t));
   /* her name is written from left to right */
   const nm = $("#name"), k = ss(w + .9, w + 2.7, t); nm.style.opacity = k > 0 ? 1 : 0; nm.style.webkitMaskImage = nm.style.maskImage = k >= 1 ? "none" : `linear-gradient(100deg,#000 ${(20 + k * 66).toFixed(1)}%,transparent ${(26 + k * 66).toFixed(1)}%)`;
@@ -501,7 +515,9 @@ function fit() {
 }
 
 /* ================= playing ================= */
-const song = $("#song"), gate = $("#gate"), film = { t: 0, on: false, ended: false }; let wall = 0, last = 0, spent = 0, frames = 0;
+/* opened from the first gift, this page plays its music through that one, where her touch has already allowed it */
+let host = null; try { host = parent !== window && parent.gifts || null; } catch (e) {}
+const song = host ? host.tune("garden") : $("#song"), gate = $("#gate"), film = { t: 0, on: false, ended: false }; let wall = 0, last = 0, spent = 0, frames = 0;
 function clock(now) {
   /* the music is the clock; if sound cannot play, the wall clock takes over */
   const dt = Math.min(.1, (now - wall) / 1000 || 0); wall = now; if (!film.on) return film.t;
@@ -513,36 +529,32 @@ function tick(now) {
   view.look[0] += (aim[0] - view.look[0]) * .05; view.look[1] += (aim[1] - view.look[1]) * .05; touch[2] *= .94;
   fit(); draw(t); words(t); if (t > T.end - 3 && !film.ended) { film.ended = true; $("#again").hidden = false; $("#hint").classList.add("on"); }
   /* if this phone is struggling, draw fewer pixels rather than fewer frames (a steady 30 fps, as in battery saver, is fine) */
-  const ms = now - last; last = now; if (!film.on || ms > 200 || t < 1) return; spent += ms; if (++frames < 24) return;
+  const ms = Math.min(200, now - last); last = now; if (!film.on || t < 1) return; spent += ms; if (++frames < 24 && spent < 2000) return;
   const each = spent / frames; spent = frames = 0; if (each < 38) return; if (quality > .5) quality = Math.max(.5, quality * (each > 60 ? .6 : .8)); else if (each > 80 && t < T.words) recorded(t);
 }
 const aim = [0, 0];
 /* no WebGL 2, or a very old phone: play the recorded film from the same moment */
 function recorded(from) {
-  if (film.video) return; const v = film.video = document.createElement("video"); v.src = "garden.mp4"; v.playsInline = true; v.controls = true; v.preload = "auto"; song.pause(); film.on = false;
-  for (const s of ["#cv", "#cap", "#end", "#dusk", "#hint", "#tools"]) $(s).style.display = "none"; gate.before(v); if (from > 0) { v.currentTime = from; roll(); }
+  if (film.video) return; const v = film.video = document.createElement("video"); v.src = "garden.mp4"; v.playsInline = true; v.controls = true; v.preload = "auto"; v.muted = song.muted; song.pause(); film.on = false;
+  for (const s of ["#cv", "#cap", "#end", "#dusk", "#hint", "#tools", "#nth"]) $(s).style.display = "none"; gate.before(v); if (from > 0) { v.currentTime = from; roll(); }
 }
 cv.addEventListener("webglcontextlost", () => recorded(film.on ? film.t : 0));
 /* phones lock their screen after half a minute; not during this */
 function awake() { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
 /* some phones keep a page silent until it is touched: the garden then grows without music, and the first touch brings it in */
-let quiet = false, grown = false, eager = false, opening = 0;
+let quiet = false, grown = false, eager = !host, ticking = false; if (!host) song.preload = "auto";
 const hush = on => { quiet = on; document.body.classList.toggle("quiet", on); $("#snd").textContent = on ? WORDS.sound : song.muted ? "Sound off" : "Sound on"; };
 const play = () => { const p = song.play(); return p ? p.then(() => { hush(false); return true; }, e => { if (e.name === "NotAllowedError") hush(true); }) : Promise.resolve(); };
 const roll = () => { const v = film.video; v.play().catch(e => { if (e.name !== "NotAllowedError") return; v.muted = true; hush(true); v.play().catch(() => {}); }); };
 function hear() { if (!quiet || !(film.on || film.video)) return; awake(); if (film.video) { film.video.muted = false; hush(false); return; } if (!song.duration || film.t < song.duration - .2) { song.currentTime = film.t; play(); } else hush(false); }
 song.onplaying = () => { if (film.on && Math.abs(song.currentTime - film.t) > .5 && film.t < song.duration - .2) song.currentTime = film.t; };
-/* the garden opens by itself once it has grown and the greeting has been read; a touch opens it sooner */
-function welcome() {
-  if (document.hidden) { document.addEventListener("visibilitychange", welcome, { once: true }); return; }
-  gate.classList.add("ready"); if (eager) { start(); return; }
-  if (!film.video) { song.volume = 0; play().then(ok => { if (ok && !film.on) { song.pause(); song.currentTime = 0; } }); } opening = setTimeout(start, Math.max(700, 3300 - performance.now()));
-}
-function start() { if (!grown) { eager = true; return; } clearTimeout(opening); FLY.forEach(b => b.up = 0); gate.classList.add("off"); if (film.video) { film.video.currentTime = 0; roll(); return; } $("#tools").classList.add("on"); film.on = true; film.ended = false; film.t = 0; $("#again").hidden = true; $("#hint").classList.remove("on"); song.volume = 1; song.currentTime = 0; awake(); play(); }
+/* the garden blooms the moment she arrives; if it is still being planted, the moment that is done */
+function welcome() { if (document.hidden) document.addEventListener("visibilitychange", welcome, { once: true }); else start(); }
+function start() { if (!grown) { eager = true; return; } if (!film.video && !ticking) { ticking = true; requestAnimationFrame(tick); } FLY.forEach(b => b.up = 0); gate.classList.add("off"); if (film.video) { film.video.currentTime = 0; roll(); return; } $("#tools").classList.add("on"); film.on = true; film.ended = false; film.t = 0; $("#again").hidden = true; $("#hint").classList.remove("on"); song.volume = 1; song.currentTime = 0; awake(); play(); }
 try { localStorage.setItem("christmas-gift", 3); } catch (e) {}
 $("#nth").textContent = WORDS.nth; $("#hello").innerHTML = WORDS.open.map(s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("<br>");
 gate.onclick = start; $("#again").onclick = start; document.addEventListener("click", hear);
-$("#snd").onclick = e => { if (quiet) return; song.muted = !song.muted; e.target.textContent = song.muted ? "Sound off" : "Sound on"; e.target.setAttribute("aria-label", song.muted ? "Turn sound on" : "Turn sound off"); };
+$("#snd").onclick = e => { if (quiet) return; song.muted = !song.muted; if (host) host.muted = song.muted; e.target.textContent = song.muted ? "Sound off" : "Sound on"; e.target.setAttribute("aria-label", song.muted ? "Turn sound on" : "Turn sound off"); };
 document.addEventListener("visibilitychange", () => { if (!film.on) return; if (document.hidden) song.pause(); else { wall = performance.now(); awake(); if (film.t < song.duration - .2) { song.currentTime = film.t; song.play().catch(() => {}); } } });
 /* drag to look round the picture; a tap stirs the flowers */
 function point(e, down) {
@@ -553,10 +565,10 @@ function point(e, down) {
 cv.addEventListener("pointerdown", e => point(e, true)); cv.addEventListener("pointermove", e => point(e, false));
 
 window.film = { ready: (async () => {
-  await Promise.all(["400 40px Hand", "italic 400 20px Words", "italic 600 20px Words"].map(f => document.fonts.load(f, "Subarna garden"))).catch(() => {});
-  if (!gl) { recorded(0); grown = true; welcome(); return; }
-  await new Promise(r => setTimeout(r, 30)); build(); fit(); draw(calm ? 30 : 1.15); words(0); grown = true; requestAnimationFrame(tick); welcome();
-})(), seek(t, d) { this.shot = true; clearTimeout(opening); document.body.classList.add("shot"); forced = d || forced; fit(); draw(t); words(t); gl.finish(); return gl.getError(); }, end: T.end };
+  const letters = Promise.race([Promise.all(["400 40px Hand", "italic 400 20px Words", "italic 600 20px Words"].map(f => document.fonts.load(f, "Subarna garden"))).catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+  try { if (!gl) throw Error("no live garden here"); await breathe(); await build(); fit(); for (const t of calm ? [30] : [12, 25, 0]) { draw(t); await breathe(); } } catch (e) { recorded(0); }      // three moments drawn ahead, so nothing is met for the first time while it plays
+  await letters; words(0); grown = true; if (eager && !window.film.shot) welcome();
+})(), begin() { if (grown) gate.style.transition = "none"; eager = true; welcome(); }, seek(t, d) { this.shot = true; document.body.classList.add("shot"); forced = d || forced; fit(); draw(t); words(t); gl.finish(); return gl.getError(); }, end: T.end }; planted();
 </script>
 </body>
 </html>

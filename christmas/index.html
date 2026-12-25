@@ -47,6 +47,10 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 #gate p{margin:0;color:#a3acba;font-size:14px}
 #open{width:100%;max-width:340px;min-height:56px;border:0;border-radius:14px;background:var(--red);color:#fff6e6;font-weight:700;font-size:18px;box-shadow:0 3px 0 #f2c56b}
 #open:active{transform:translateY(2px);box-shadow:0 1px 0 #f2c56b}
+/* gifts two and three open over this page */
+.gift{position:fixed;inset:0;z-index:5;width:100%;height:100%;border:0;background:#05060a;opacity:0;visibility:hidden;transition:opacity .6s}
+.gift.on{opacity:1;visibility:visible}
+@media (max-height:420px){#more{font-size:15px;min-height:52px;padding:0 1em;gap:.5em}#more small{font-size:12px}}
 .sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 @media (min-aspect-ratio:3/4){#cv{-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}}
 .shot .tools,.shot .spot,.shot #more,.shot #gate{display:none}
@@ -57,9 +61,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
   <canvas id="cv" role="img" aria-label="A ginger kitten in a Santa hat sits by a Christmas tree, drawn in typed characters. A pen of light writes Merry Christmas Subarna above it."></canvas>
   <button class="spot" id="pet" type="button" aria-label="Pet the kitten" hidden></button>
   <button class="spot" id="flip" type="button" aria-label="Turn the card over" hidden></button>
-  <a id="more" href="tree.html" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg><span>Open the next gift<small>2 of 3</small></span></a>
+  <a id="more" href="tree.html?v=5" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg><span>Open the next gift<small>2 of 3</small></span></a>
   <p class="sr" id="read" aria-live="polite"></p>
-  <div id="gate"><button id="open" type="button">Open your first gift<small>1 of 3</small></button><a id="onward" href="tree.html" hidden></a><p>Best with the sound on.</p></div>
+  <div id="gate"><button id="open" type="button">Open your first gift<small>1 of 3</small></button><a id="onward" href="tree.html?v=5" hidden></a><p>Best with the sound on.</p></div>
   <div class="tools">
     <button id="again" type="button" aria-label="Play it again" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg></button>
     <button id="snd" type="button" aria-pressed="false" aria-label="Turn the music on" hidden><i></i><i></i><i></i></button>
@@ -924,13 +928,39 @@ function place() {
 }
 /* remember how far she got, so the first page can offer the way back */
 const reached = n => { try { localStorage.setItem("christmas-gift", Math.max(n, +localStorage.getItem("christmas-gift") || 0)); } catch (e) {} };
-function touchable(on) { LIVE.on = on; if (on) reached(2); petBtn.hidden = flipBtn.hidden = again.hidden = more.hidden = !on; if (on) { LIVE.gx = 0; LIVE.gy = -1; lookAt = performance.now(); fetchAhead(); } }      // the kitten looks up at the button
-/* the next gift is on its way before she asks for it */
-let fetched = false; function fetchAhead() { if (fetched) return; fetched = true; for (const f of ["tree.html", "tree.mp3", "pixel.woff2"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = f; document.head.append(l); } }
+function touchable(on) { LIVE.on = on; if (on) { reached(2); countdown(7); setTimeout(() => { if (LIVE.on) prepare("tree"); }, 900); } else hold(); petBtn.hidden = flipBtn.hidden = again.hidden = more.hidden = !on; if (on) { LIVE.gx = 0; LIVE.gy = -1; lookAt = performance.now(); fetchAhead(); } }      // the kitten looks up at the button
+/* the next gift is on its way before its turn comes */
+let fetched = false; function fetchAhead() { if (fetched) return; fetched = true; LATER.tree.sound.preload = "auto"; for (const f of [LATER.tree.src, "pixel.woff2"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = f; document.head.append(l); } }
+
+/* ================= from gift to gift ================= */
+/* gifts two and three open over this page and begin by themselves; their music belongs to this page, so the one touch that opens gift one allows the sound of all three, on every phone */
+const LATER = { tree: { src: "tree.html?v=5", tune: "tree.mp3", title: "A tree that grows from one small spark" }, garden: { src: "garden/?v=5", tune: "garden/garden.mp3", title: "A garden whose flowers become a portrait" } };
+for (const k in LATER) { const a = LATER[k].sound = new Audio(); a.preload = "none"; a.src = LATER[k].tune; }
+let allowed = false, resting = false, showing = "";
+function allow() { if (allowed) return; allowed = true; for (const k in LATER) LATER[k].sound.load(); }
+function prepare(name) {
+  const g = LATER[name]; if (g.frame) return g; const f = g.frame = document.createElement("iframe"); f.className = "gift"; f.title = g.title; f.allow = "autoplay; screen-wake-lock"; g.sound.preload = "auto";
+  g.ready = new Promise((ok, no) => { f.onload = ok; setTimeout(no, 15000); }); g.ready.catch(() => {}); f.src = g.src; document.body.append(f); return g;
+}
+async function present(name) {
+  if (showing === name) return; const before = LATER[showing], g = prepare(name); showing = name; hold(); say("opening"); g.sound.muted = muted;
+  try { await g.ready; g.frame.contentWindow.film.begin(); } catch (e) { location.href = g.src; return; }          // if it cannot open here, it opens as a page of its own
+  g.frame.classList.add("on"); g.frame.focus(); fade(before ? before.sound : score); after.pause(); setTimeout(() => { if (before) before.frame.remove(); else rest(); }, 700);
+}
+function fade(a) { let v = a.volume; const i = setInterval(() => { v -= .12; if (v > 0) a.volume = v; else { clearInterval(i); a.pause(); } }, 40); }
+/* once the next gift covers it, the kitten sleeps and leaves the phone free for the others */
+function rest() { resting = true; score.pause(); after.pause(); if (gl) { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } stage.remove(); }
+window.gifts = { tune: name => LATER[name].sound, prepare, open: present, get muted() { return muted; }, set muted(m) { muted = m; } };
+/* the next gift opens by itself after a few seconds, but waits while she plays with the kitten or the card */
+let left = 0, counting = 0; const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], say = s => { more.querySelector("small").textContent = "2 of 3" + (s ? ", " + s : left > 0 ? ", opens in " + COUNT[left] : ""); };
+function hold() { clearInterval(counting); counting = left = 0; say(); }
+function countdown(n) { hold(); left = n; say(); counting = setInterval(() => { if (document.hidden) return; if (--left > 0) say(); else { hold(); present("tree"); } }, 1000); }
+addEventListener("pointerdown", e => { if (counting && !more.contains(e.target)) { left = Math.max(left, 9); say(); } });
+more.addEventListener("click", e => { e.preventDefault(); present("tree"); });
 const aloud = n => { read.textContent = n.rows.map(r => r.s).join(" "); };
 
 function tick(ms) {
-  requestAnimationFrame(tick); const gap = Math.min(.4, (ms - lastTick) / 1000 || 0), dt = Math.min(.1, gap); if (!gl && ms - lastTick < 80 || ms - lastTick < 12) return; lastTick = ms; if (resize()) { place(); shown = -99; }
+  if (resting) return; requestAnimationFrame(tick); const gap = Math.min(.4, (ms - lastTick) / 1000 || 0), dt = Math.min(.1, gap); if (!gl && ms - lastTick < 80 || ms - lastTick < 12) return; lastTick = ms; if (resize()) { place(); shown = -99; }
   if (mode === "gate") { t = -20 - (ms / 1000 % 600); draw(t); return; }
   if (mode === "wait") {                                             // the first notes may still be on their way
     wall += dt; if (score.currentTime > 0 && !score.paused || wall > 8) { mode = "film"; t = score.paused ? 0 : score.currentTime; } else { draw(-.01); return; }
@@ -938,6 +968,7 @@ function tick(ms) {
   if (mode === "film") {
     const live = !score.paused && !score.ended && score.readyState > 2, d = score.currentTime - t;
     if (live) t += Math.abs(d) > .35 ? d : gap + (d - gap) * .12; else t += dt;
+    if (t > 12) fetchAhead();
     if (t > STAMP + .9 && !LIVE.on) { touchable(true); aloud(NOTES[0]); }
     if (t > T.end + 1.4) { mode = "idle"; after.muted = muted; after.play().catch(() => {}); }
   } else t += dt;
@@ -961,21 +992,24 @@ function stayAwake() { try { navigator.wakeLock.request("screen").catch(() => {}
 function start() {
   gate.classList.add("off"); wall = 0; t = 0; LIVE.page = 0; LIVE.look = 0; LIVE.pet = LIVE.turn = LIVE.blink = -99; touchable(false); read.textContent = ""; PETS.length = 0; shown = -99; after.pause();
   after.load(); for (const k in VOICES) if (!voice[k]) (voice[k] = new Audio(VOICES[k])).load();                    // iPhones allow a later sound only if a tap has touched it first
-  score.currentTime = 0; score.muted = muted; mode = "wait"; score.play().catch(() => { mode = "film"; }); snd.hidden = false; stayAwake();
+  allow(); score.currentTime = 0; score.muted = muted; mode = "wait"; score.play().catch(() => { mode = "film"; }); snd.hidden = false; stayAwake();
 }
 function setMuted(m) { muted = m; score.muted = after.muted = m; snd.classList.toggle("on", !m); snd.setAttribute("aria-pressed", String(!m)); snd.setAttribute("aria-label", m ? "Turn the music on" : "Turn the music off"); }
 gate.addEventListener("click", start);
-{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { a.hidden = false; a.href = far > 2 ? "garden/" : "tree.html"; a.textContent = far > 2 ? "or go to the last gift" : "or go to the next gift"; } a.addEventListener("click", e => e.stopPropagation()); }
- snd.addEventListener("click", () => setMuted(!muted)); again.addEventListener("click", start); petBtn.addEventListener("click", pet); flipBtn.addEventListener("click", turn);
+{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { a.hidden = false; a.href = LATER[far > 2 ? "garden" : "tree"].src; a.textContent = far > 2 ? "or go to the last gift" : "or go to the next gift"; } a.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); allow(); present(far > 2 ? "garden" : "tree"); }); }
+snd.addEventListener("click", () => setMuted(!muted)); again.addEventListener("click", start); petBtn.addEventListener("click", pet); flipBtn.addEventListener("click", turn);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { score.pause(); after.pause(); return; }
+  if (resting) return; if (document.hidden) { score.pause(); after.pause(); return; }
   if (mode !== "gate") stayAwake(); if ((mode === "film" || mode === "wait") && t < T.end) score.play().catch(() => {}); else if (mode === "idle") after.play().catch(() => {});
 });
 
 const ready = (async () => {
-  await Promise.all(["400 16px Mono", "700 16px Mono", "200px Pen"].map(f => document.fonts.load(f, "Merry Christmas Subarna")));
+  await Promise.race([Promise.all(["400 16px Mono", "700 16px Mono", "200px Pen"].map(f => document.fonts.load(f, "Merry Christmas Subarna"))).catch(() => {}), new Promise(r => setTimeout(r, 6000))]);      // a letter that never arrives may not keep the gift shut
   buildMasks(); setupGL(); resize(); place(); drawRoom(); choreograph(); letterWords(); paw.scan(1.3, 7); setMuted(false);
 })();
+/* a phone may drop the drawing while she is in another app; it is then drawn anew */
+cv.addEventListener("webglcontextlost", e => { if (!resting) e.preventDefault(); });
+cv.addEventListener("webglcontextrestored", () => { if (resting) return; tex = null; fb = []; setupGL(); vw = 0; if (resize()) place(); shown = -99; });
 window.film = { ready, end: T.end, now: () => t, seek(s) { t = s; if (resize()) place(); shown = -99; draw(s); } };        // lets a camera step through it frame by frame
 if (SHOT.has("shot")) { document.body.classList.add("shot"); mode = "film"; ready.then(() => film.seek(0)); }
 else ready.then(() => requestAnimationFrame(tick));

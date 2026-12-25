@@ -24,16 +24,8 @@ body { background: var(--night); color: var(--cream); font: 400 17px/1.45 Pixel,
 button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-/* the opening words hang in the empty sky for a moment, then the film begins; a tap begins it sooner */
-#gate { position: fixed; inset: 0; cursor: pointer; text-align: center; transition: opacity .5s steps(5), visibility 0s .5s; }
-#gate div { position: absolute; left: 0; right: 0; top: 0; height: var(--sky, 40%); display: grid; align-content: center; justify-items: center; gap: 14px; padding: calc(20px + env(safe-area-inset-top)) 24px 0; text-shadow: 0 2px 0 #060517, 2px 0 0 #060517, -2px 0 0 #060517, 0 -2px 0 #060517; }
-#gate h1 { font-size: clamp(30px, 9.4vw, 44px); line-height: 1.12; font-weight: 600; text-wrap: balance; }
-#gate small { font-size: 19px; color: var(--gold); }
-#gate p { font-size: 19px; color: #e6d3e6; max-width: 25ch; text-wrap: balance; }
-#hear { position: fixed; opacity: 0; visibility: hidden; left: 50%; bottom: calc(clamp(8px, var(--table, 116px) / 2 - 34px, 60px) + env(safe-area-inset-bottom)); transform: translateX(-50%); }
-#gate.off { opacity: 0; visibility: hidden; }
-@media (max-height: 520px) { #gate { background: #060517b0; } #gate div { height: 62%; } }
 .key { appearance: none; min-height: 56px; padding: 10px 28px 12px; border: 0; background: var(--gold); color: #3a1420; font-size: 22px; white-space: nowrap; font-weight: 600; text-decoration: none; box-shadow: inset 0 4px 0 #fff0b5, inset 0 -4px 0 #eda43f, 0 4px 0 #b8661f, 4px 0 0 #b8661f, -4px 0 0 #b8661f, 0 8px 0 #5c2c10; }
+#hear { position: fixed; opacity: 0; visibility: hidden; left: 50%; bottom: calc(clamp(8px, var(--table, 116px) / 2 - 34px, 60px) + env(safe-area-inset-bottom)); transform: translateX(-50%); }
 .key:hover { background: #ffdc8a; }
 .key:active { transform: translate(-50%, var(--down, 4px)); box-shadow: inset 0 4px 0 #fff0b5, inset 0 -4px 0 #eda43f, 0 4px 0 #b8661f, 4px 0 0 #b8661f, -4px 0 0 #b8661f; }
 
@@ -42,9 +34,10 @@ button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highligh
 #snd[aria-pressed="true"] .on { display: none; } #snd[aria-pressed="false"] .off { display: none; }
 /* while the tree grows, its story is told in the empty sky; the wish comes to rest under her name */
 #line, #wish { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; text-shadow: 0 2px 0 #060517, 2px 0 0 #060517, -2px 0 0 #060517, 0 -2px 0 #060517; }
-#line { top: 0; height: var(--sky, 40%); display: grid; place-items: center; padding: calc(40px + env(safe-area-inset-top)) 28px 0; font-size: clamp(26px, 7.6vw, 38px); line-height: 1.18; font-weight: 600; white-space: pre-line; opacity: 0; transition: opacity .35s steps(4); }
+#line { top: 0; height: var(--sky, 40%); display: grid; place-items: center; align-content: center; padding: calc(40px + env(safe-area-inset-top)) 28px 0; font-size: clamp(26px, 7.6vw, 38px); line-height: 1.18; font-weight: 600; white-space: pre-line; opacity: 0; transition: opacity .35s steps(4); }
 #wish { top: var(--wish); font-size: max(14px, var(--wish-size, 18px)); line-height: 1.22; font-weight: 600; }
 #wish p { opacity: 0; transition: opacity .5s steps(5); } #wish p:last-child { margin-top: .3em; font-size: .86em; font-weight: 400; color: var(--gold); }
+#line small { font-size: .6em; font-weight: 400; color: var(--gold); margin-bottom: .5em; }
 #line.on, #wish .on { opacity: 1; }
 #next, #again { position: fixed; opacity: 0; visibility: hidden; transition: opacity .6s steps(6); } .over #next, .over #again { opacity: 1; visibility: visible; }
 /* the way to the last gift waits in the middle of the screen */
@@ -56,26 +49,25 @@ button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highligh
 .quiet #hear { opacity: 1; visibility: visible; }
 #again { right: calc(8px + env(safe-area-inset-right)); bottom: calc(clamp(8px, var(--table, 116px) / 2 - 30px, 64px) + env(safe-area-inset-bottom)); width: 48px; height: 48px; border: 0; background: none; display: grid; place-items: center; }
 #again svg { width: 26px; height: 26px; shape-rendering: crispEdges; fill: var(--cream); filter: drop-shadow(0 2px 0 #0b0711); }
-.shot #snd, .shot #next, .shot #again, .shot #gate, .shot #hear { display: none; }
-@media (prefers-reduced-motion: reduce) { #gate, #line, #wish p, #next, #again { transition: none; } .over #next { animation: none; } }
+.shot #snd, .shot #next, .shot #again, .shot #hear { display: none; }
+@media (prefers-reduced-motion: reduce) { #line, #wish p, #next, #again { transition: none; } .over #next { animation: none; } }
 </style>
 </head>
 <body>
 <main id="film"><canvas id="cv" role="img" aria-label="A pixel-art window at night. A ginger kitten in a Santa hat watches a golden spark grow a Christmas tree and decorate it. At midnight a golden firework falls and writes: All the best, Subarna."></canvas></main>
 <button id="snd" aria-pressed="false" aria-label="Mute the music"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 4h3v5H0zM3 3h1v7H3zM4 2h1v9H4zM5 1h2v11H5z"/><path class="on" d="M8 4h1v5H8zM10 2h1v2h-1zM11 4h1v5h-1zM10 9h1v2h-1z"/><path class="off" d="M8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM12 4h1v1h-1zM11 5h1v1h-1zM9 7h1v1H9zM8 8h1v1H8z"/></svg></button>
-<section id="gate"><div><small>gift 2 of 3</small><h1>A little luck,<br>Subarna.</h1><p>You have a new job coming up, so the kitten found an empty pot.</p></div></section>
 <p id="line" aria-live="polite"></p>
 <div id="wish"></div>
 <button class="key" id="hear">tap for sound</button>
-<a class="key" id="next" href="garden/">open the last gift<small>3 of 3</small></a>
+<a class="key" id="next" href="garden/?v=5">open the last gift<small>3 of 3</small></a>
 <button id="again" aria-label="Play it again"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M4 0h4v1h-4zM11 0h1v1h-1zM2 1h8v1h-8zM11 1h1v1h-1zM1 2h3v1h-3zM8 2h4v1h-4zM1 3h2v1h-2zM9 3h3v1h-3zM0 4h2v1h-2zM7 4h5v1h-5zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM11 7h2v1h-2zM1 8h2v1h-2zM10 8h2v1h-2zM1 9h3v1h-3zM9 9h3v1h-3zM2 10h9v1h-9zM4 11h5v1h-5z"/></svg></button>
-<audio id="score" src="tree.mp3" preload="auto"></audio>
+<audio id="score" src="tree.mp3" preload="none"></audio>
 <script>
 "use strict";
 {
 /* ================= the words =================
    The big lines in the sky are drawn as pixel art further down (LETTERS). */
-const LINES = [[1, 4.7, "It starts with\none small spark."], [5.1, 9.4, "Then it grows,\na little every day,"], [9.8, 13.7, "one light at a time,"], [14.1, 19, "until the whole city\nlooks up."]];     // from, until, what
+const LINES = [[0, 3.1, "A little luck for\nyour new job, Subarna."], [3.4, 5.4, "It starts with\none small spark."], [5.7, 9.4, "Then it grows,\na little every day,"], [9.8, 13.7, "one light at a time,"], [14.1, 19, "until the whole city\nlooks up."]];     // from, until, what
 const WISH = ["for your new job", "and everything you’ll grow into.", "from Apurba"];
 /* ================= the beats, in seconds (three beats to a bar of 1.5 s) ================= */
 const T = { wake: 1.5, boop: 3, leave: 3.75, plant: 4.5, grow: 4.95, grown: 7.35, climb: 7.5, jump: 16.5, star: 18, midnight: 19.5, launch: 20, burst: 21, merry: 23.7, name: [23.75, 24, 24.25, 24.5, 25, 25.5, 26], wish: 26.5, end: 30 };
@@ -987,7 +979,9 @@ function frame(t) {
 }
 
 /* ================= the page ================= */
-const $ = id => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d"), score = $("score"), shot = /[?&]shot/.test(location.search); let art, img, zoom = 1, view;
+/* opened from the first gift, this page plays its music through that one, where her touch has already allowed it */
+let host = null; try { host = parent !== window && parent.gifts || null; } catch (e) {}
+const $ = id => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d"), score = host ? host.tune("tree") : $("score"), shot = /[?&]shot/.test(location.search); let art, img, zoom = 1, view;
 if (shot) document.body.classList.add("shot");
 function fit() {
   /* 270 by 480 art pixels fill a 9:16 screen; taller screens get more sky and table, wider ones more curtain */
@@ -1001,7 +995,7 @@ function fit() {
 /* the words are ordinary text laid over the picture */
 let told = -1; const tale = $("line"), wish = $("wish"); for (const s of WISH) wish.append(Object.assign(document.createElement("p"), { textContent: s }));
 function tell(t) {
-  const on = mode === "film", i = on ? LINES.findIndex(([a, b]) => t >= a && t < b) : -1; if (i !== told) { if (i >= 0) tale.textContent = LINES[i][2]; tale.classList.toggle("on", i >= 0); told = i; }
+  const on = mode === "film", i = on ? LINES.findIndex(([a, b]) => t >= a && t < b) : -1; if (i !== told) { if (i >= 0) tale.textContent = LINES[i][2]; if (!i) tale.prepend(Object.assign(document.createElement("small"), { textContent: "gift 2 of 3" })); tale.classList.toggle("on", i >= 0); told = i; }
   [...wish.children].forEach((p, k) => p.classList.toggle("on", on && t > T.wish + k * 1.1));
 }
 function paint(t) { tell(t); frame(t); view.px.set(screen.d); art.getContext("2d").putImageData(img, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, cv.width, cv.height); }
@@ -1011,38 +1005,42 @@ function now(stamp) {
   if (mode === "gate") { drift = (stamp - t0) / 1000; return 0; }
   /* the music leads; between its coarse ticks the screen clock fills in */
   const run = (stamp - lastStamp) / 1000; lastStamp = stamp; clock += min(.1, max(0, run));
-  if (!score.paused && !score.ended && (score.readyState > 2 || (held += run) < 4)) { const a = score.currentTime; if (abs(a - clock) > .12) clock = a; else clock += (a - clock) * .06; }
+  if (!score.paused && !score.ended && (score.readyState > 2 || (held += run) < 1.2)) { const a = score.currentTime; if (abs(a - clock) > .12) clock = a; else clock += (a - clock) * .06; }
   return clock;
 }
 let raf = 0, over = false;
-function tick(stamp) { const t = now(stamp); paint(t); if (t > T.end + .6 && !over) { over = true; document.body.classList.add("over"); reached(3); } raf = requestAnimationFrame(tick); }
+function tick(stamp) { const t = now(stamp); paint(t); if (t > T.end + .6 && !over) { over = true; document.body.classList.add("over"); reached(3); countdown(6); if (host) host.prepare("garden"); } raf = requestAnimationFrame(tick); }
 /* phones may not go dark in the middle of the film */
 const awake = () => { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} };
 /* remember how far she got, so the first page can offer the way back */
 const reached = n => { try { localStorage.setItem("christmas-gift", Math.max(n, +localStorage.getItem("christmas-gift") || 0)); } catch (e) {} };
 reached(2);
 /* the garden is on its way before she asks for it */
-let fetched = false; const fetchAhead = () => { if (fetched) return; fetched = true; for (const f of ["", "petals.js", "garden.mp3", "hand.woff2", "words.woff2", "words-bold.woff2"]) document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: "garden/" + f })); };
+let fetched = false; const fetchAhead = () => { if (fetched) return; fetched = true; for (const f of ["", "petals.js", "garden.mp3", "hand.woff2", "words.woff2", "words-bold.woff2"]) document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: "garden/" + (f || "?v=5") })); };
 /* some phones keep a page silent until it is touched: the film then runs without music, and the first touch brings it in */
-let quiet = false, opening = 0;
+let quiet = false;
 const hush = on => { quiet = on; document.body.classList.toggle("quiet", on); $("snd").setAttribute("aria-pressed", on || score.muted); };
 const play = () => { const p = score.play(); return p ? p.then(() => { hush(false); return true; }, e => { if (e.name === "NotAllowedError") hush(true); }) : Promise.resolve(); };
-function start() { clearTimeout(opening); awake(); setTimeout(fetchAhead, 12000); $("gate").classList.add("off"); document.body.classList.remove("over"); over = false; mode = "film"; clock = held = 0; lastStamp = performance.now(); score.volume = 1; score.currentTime = 0; play(); }
+function start() { hold(); awake(); setTimeout(fetchAhead, 12000); document.body.classList.remove("over"); over = false; mode = "film"; clock = held = 0; lastStamp = performance.now(); score.volume = 1; score.currentTime = 0; play(); }
 function hear() { if (!quiet || mode !== "film") return; awake(); held = 9; if (!score.duration || clock < score.duration - .1) { score.currentTime = clock; play(); } else hush(false); }
 score.onplaying = () => { if (mode === "film" && abs(score.currentTime - clock) > .5 && clock < score.duration - .1) score.currentTime = clock; };
-/* the film begins by itself once the opening words have been read */
-function welcome() {
-  if (document.hidden) { document.addEventListener("visibilitychange", welcome, { once: true }); return; }
-  score.volume = 0; play().then(ok => { if (ok && mode === "gate") { score.pause(); score.currentTime = 0; } }); opening = setTimeout(start, 4600);
-}
-$("gate").onclick = start; $("again").onclick = start; document.addEventListener("click", hear);
-$("snd").onclick = () => { if (quiet) return; score.muted = !score.muted; $("snd").setAttribute("aria-pressed", score.muted); $("snd").setAttribute("aria-label", score.muted ? "Play the music" : "Mute the music"); };
+/* the film begins the moment she arrives */
+function welcome() { if (document.hidden) document.addEventListener("visibilitychange", welcome, { once: true }); else start(); }
+/* the last gift opens by itself a few seconds after this one ends */
+let left = 0, counting = 0; const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], say = s => { $("next").querySelector("small").textContent = "3 of 3" + (s ? ", " + s : left > 0 ? ", opens in " + COUNT[left] : ""); }, onward = () => { hold(); say("opening"); if (host) host.open("garden"); else location.href = $("next").href; };
+function hold() { clearInterval(counting); counting = left = 0; say(); }
+function countdown(n) { hold(); left = n; say(); counting = setInterval(() => { if (document.hidden) return; if (--left > 0) say(); else onward(); }, 1000); }
+addEventListener("pointerdown", e => { if (counting && !$("next").contains(e.target)) { left = Math.max(left, 9); say(); } });
+$("next").onclick = e => { e.preventDefault(); onward(); };
+$("again").onclick = start; document.addEventListener("click", hear);
+$("snd").onclick = () => { if (quiet) return; score.muted = !score.muted; if (host) host.muted = score.muted; $("snd").setAttribute("aria-pressed", score.muted); $("snd").setAttribute("aria-label", score.muted ? "Play the music" : "Mute the music"); };
 cv.onclick = e => { if (mode !== "film") return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / view.css + view.x, y = (e.clientY - r.top) / view.css + view.y; if (x > 8 && x < 86 && y > 178 && y < 272) petAt = clock + drift; };
-document.addEventListener("visibilitychange", () => { if (shot) return; if (document.hidden) { cancelAnimationFrame(raf); if (mode === "film" && !score.ended) score.pause(); } else { lastStamp = performance.now(); if (mode === "film") awake(); if (mode === "film" && clock < score.duration - .1) score.play().catch(() => {}); raf = requestAnimationFrame(tick); } });
-let wait = 0; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { fit(); if (shot) paint(clock); }, 120); });
+document.addEventListener("visibilitychange", () => { if (shot || !raf) return; if (document.hidden) { cancelAnimationFrame(raf); if (mode === "film" && !score.ended) score.pause(); } else { lastStamp = performance.now(); if (mode === "film") awake(); if (mode === "film" && clock < score.duration - .1) score.play().catch(() => {}); raf = requestAnimationFrame(tick); } });
+let wait = 0; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { fit(); if (shot || !raf) paint(clock); }, 120); });
 fit();
-window.film = { duration: T.end, clock: () => clock, view: () => view, ready: Promise.resolve(true), seek(t) { clearTimeout(opening); cancelAnimationFrame(raf); mode = "film"; clock = t; drift = 0; paint(t); } };
-if (shot) film.seek(0); else { raf = requestAnimationFrame(tick); Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]).then(welcome); }
+window.film = { duration: T.end, clock: () => clock, view: () => view, ready: Promise.resolve(true), seek(t) { cancelAnimationFrame(raf); mode = "film"; clock = t; drift = 0; paint(t); } };
+film.begin = () => { raf = requestAnimationFrame(tick); welcome(); };
+if (shot) film.seek(0); else { paint(0); if (!host) { score.preload = "auto"; Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(film.begin); } }
 }
 </script>
 </body>

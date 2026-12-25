@@ -4,7 +4,7 @@ A single-page site. Live at https://apurba-sardar.github.io/for-subarna/
 
 ## Christmas
 
-Three small films that play in the browser. Share the first address; each one has a button that opens the next.
+Three small films that play in the browser. Share the first address: one tap opens the first film, and the other two follow by themselves.
 
 1. The kitten: https://apurba-sardar.github.io/for-subarna/christmas/
 2. The tree, for luck with a new job: https://apurba-sardar.github.io/for-subarna/christmas/tree.html
