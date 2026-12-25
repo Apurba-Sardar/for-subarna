@@ -972,17 +972,21 @@ let fetched = false; function fetchAhead() { if (fetched) return; fetched = true
 /* ================= from gift to gift ================= */
 /* gifts two and three open over this page and begin by themselves; their music belongs to this page, so the one touch that opens gift one allows the sound of all three, on every phone */
 const LATER = { tree: { src: "tree.html?v=11", tune: "tree.mp3", title: "A tree that grows from one small spark" }, garden: { src: "garden/?v=11", tune: "garden/garden.mp3", title: "A garden whose flowers become a portrait" } };
-for (const k in LATER) { const a = LATER[k].sound = new Audio(); a.preload = "none"; a.src = LATER[k].tune; }
+for (const k in LATER) { const a = LATER[k].sound = new Audio(); a.preload = "none"; a.src = LATER[k].tune; a.addEventListener("error", () => setTimeout(() => { if (a.error) a.load(); }, 2000)); }      // a tune lost with the signal is asked for again
 let allowed = false, resting = false, showing = "";
 function allow() { if (allowed) return; allowed = true; for (const k in LATER) LATER[k].sound.load(); }
 function prepare(name) {
   const g = LATER[name]; if (g.frame) return g; const f = g.frame = document.createElement("iframe"); f.className = "gift"; f.title = g.title; f.allow = "autoplay; screen-wake-lock"; g.sound.preload = "auto";
-  /* on a weak line a gift that has begun to arrive gets more time, and a request that was lost is sent once more */
-  g.ready = new Promise((ok, no) => { let here = false; f.onload = () => { here = true; ok(); }; const late = n => { if (here) return; if (f.contentDocument && f.contentDocument.readyState !== "complete") setTimeout(no, 30000); else if (n) { f.src = g.src; setTimeout(late, 15000, n - 1); } else no(); }; setTimeout(late, 15000, 1); }); g.ready.catch(() => {}); f.src = g.src; document.body.append(f); return g;
+  /* on a weak line: if nothing has come after six seconds, another copy is fetched beside the first, then one every eight seconds, and the first that is complete is used; a page that lacks only a font opens without it */
+  g.ready = new Promise((ok, no) => {
+    const state = () => { const d = f.contentDocument; return d && d.URL !== "about:blank" ? d.readyState : ""; }, end = done => { clearInterval(watch); done(); }; let secs = 0;
+    const watch = setInterval(() => { const s = state(); if (++secs < 6) return; if (s === "interactive") end(ok); else if (secs > 45) end(no); else if (!s && secs % 8 === 6) { const copy = g.src + "&" + secs; fetch(copy).then(r => r.ok && r.text()).then(x => { if (x && !state()) f.src = copy; }).catch(() => {}); } }, 1000);
+    f.onload = () => { if (state()) end(ok); };
+  }); g.ready.catch(() => {}); f.src = g.src; document.body.append(f); return g;
 }
 async function present(name) {
   if (showing === name) return; const from = showing, before = LATER[from], g = prepare(name); showing = name; hold(); say("opening"); g.sound.muted = muted;
-  try { await g.ready; if (showing !== name || g.frame.classList.contains("on")) return; g.frame.contentWindow.film.begin(); } catch (e) { if (showing !== name) return; g.frame.remove(); addEventListener("pageshow", () => { showing = from; }, { once: true }); location.href = g.src; return; }          // if it cannot open here, it opens as a page of its own
+  try { await g.ready; if (showing !== name || g.frame.classList.contains("on")) return; if (g.sound.error) g.sound.load(); g.frame.contentWindow.film.begin(); } catch (e) { if (showing !== name) return; g.frame.remove(); addEventListener("pageshow", () => { showing = from; say(); }, { once: true }); location.href = g.src; return; }          // if it cannot open here, it opens as a page of its own
   g.frame.classList.add("on"); g.frame.focus(); for (const a of before ? [before.sound] : [score, after]) fade(a); setTimeout(() => { if (before) before.frame.remove(); else rest(); }, 700);
 }
 function fade(a) { let v = a.volume; const i = setInterval(() => { v -= .12; if (v > 0) a.volume = v; else { clearInterval(i); a.pause(); } }, 40); }
@@ -1028,14 +1032,14 @@ function turn(e) { if (e && own && t - LIVE.turn < .8) return; own = !e; LIVE.pa
 /* an iPhone may lock itself after thirty seconds; the film is longer than that */
 function stayAwake() { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
 function start() {
-  gate.classList.add("off"); showing = ""; wall = 0; t = 0; LIVE.page = 0; LIVE.look = 0; LIVE.pet = LIVE.turn = LIVE.blink = -99; touchable(false); read.textContent = ""; PETS.length = 0; shown = -99; after.pause();
+  gate.classList.add("off"); wall = 0; t = 0; LIVE.page = 0; LIVE.look = 0; LIVE.pet = LIVE.turn = LIVE.blink = -99; touchable(false); read.textContent = ""; PETS.length = 0; shown = -99; after.pause();
   after.load(); for (const k in VOICES) if (!voice[k]) (voice[k] = new Audio(VOICES[k])).load();                    // iPhones allow a later sound only if a tap has touched it first
   allow(); score.currentTime = 0; score.muted = muted; mode = "wait"; score.play().catch(() => { mode = "film"; }); snd.hidden = false; stayAwake();
 }
 function setMuted(m) { muted = m; score.muted = after.muted = m; if (LATER[showing]) LATER[showing].sound.muted = m; snd.classList.toggle("on", !m); snd.setAttribute("aria-pressed", String(!m)); snd.setAttribute("aria-label", m ? "Turn the music on" : "Turn the music off"); }
 gate.addEventListener("click", start);
-{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { gate.classList.add("back"); a.hidden = false; a.href = LATER[far > 2 ? "garden" : "tree"].src; a.textContent = far > 2 ? "or go to the garden" : "or go to the tree"; } a.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); a.textContent = "opening…"; allow(); stayAwake(); present(far > 2 ? "garden" : "tree"); }); }
-snd.addEventListener("click", () => setMuted(!muted)); again.addEventListener("click", start); petBtn.addEventListener("click", pet); flipBtn.addEventListener("click", turn);
+{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { gate.classList.add("back"); a.hidden = false; a.href = LATER[far > 2 ? "garden" : "tree"].src; a.textContent = far > 2 ? "or go to the garden" : "or go to the tree"; } a.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); const was = a.textContent; a.textContent = "opening…"; addEventListener("pageshow", () => { a.textContent = was; }, { once: true }); allow(); stayAwake(); present(far > 2 ? "garden" : "tree"); }); }
+snd.addEventListener("click", () => setMuted(!muted)); again.addEventListener("click", () => { showing = ""; start(); }); petBtn.addEventListener("click", pet); flipBtn.addEventListener("click", turn);
 document.addEventListener("visibilitychange", () => {
   if (resting) { if (!document.hidden) stayAwake(); return; } if (document.hidden) { score.pause(); after.pause(); return; }
   if (mode !== "gate") stayAwake(); if ((mode === "film" || mode === "wait") && t < T.end) score.play().catch(() => {}); else if (mode === "idle") after.play().catch(() => {});
