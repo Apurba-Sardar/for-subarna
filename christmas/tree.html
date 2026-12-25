@@ -37,12 +37,11 @@ button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highligh
 #line { top: 0; height: var(--sky, 40%); display: grid; place-items: center; align-content: center; padding: calc(40px + env(safe-area-inset-top)) 28px 0; font-size: clamp(26px, 7.6vw, 38px); line-height: 1.18; font-weight: 600; white-space: pre-line; opacity: 0; transition: opacity .35s steps(4); }
 #wish { top: var(--wish); font-size: max(14px, var(--wish-size, 18px)); line-height: 1.22; font-weight: 600; }
 #wish p { opacity: 0; transition: opacity .5s steps(5); } #wish p:last-child { margin-top: .3em; font-size: .86em; font-weight: 400; color: var(--gold); }
-#line small { font-size: .6em; font-weight: 400; color: var(--gold); margin-bottom: .5em; }
 #line.on, #wish .on { opacity: 1; }
 #next, #again { position: fixed; opacity: 0; visibility: hidden; transition: opacity .6s steps(6); } .over #next, .over #again { opacity: 1; visibility: visible; }
-/* the way to the last gift waits in the middle of the screen */
+/* the way to the next gift waits in the middle of the screen */
 #next { --down: calc(-50% + 4px); left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 21px; line-height: 1.15; padding: 12px 22px 14px; display: grid; gap: 3px; place-items: center; }
-#next small { font-size: 16px; font-weight: 400; }
+#next small { min-height: 1.15em; font-size: 16px; font-weight: 400; }
 .over #next { animation: pop .6s steps(8) backwards, glow 1.8s .8s steps(6) infinite alternate; }
 @keyframes pop { from { transform: translate(-50%, -50%) scale(.3); } 65% { transform: translate(-50%, -50%) scale(1.12); } }
 @keyframes glow { from { filter: drop-shadow(0 0 6px #ffd16e40); } to { filter: drop-shadow(0 0 20px #ffd16ecc); } }
@@ -59,7 +58,7 @@ button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highligh
 <p id="line" aria-live="polite"></p>
 <div id="wish"></div>
 <button class="key" id="hear">tap for sound</button>
-<a class="key" id="next" href="garden/?v=8">open the last gift<small>3 of 3</small></a>
+<a class="key" id="next" href="garden/?v=9">open the next gift<small></small></a>
 <button id="again" aria-label="Play it again"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M4 0h4v1h-4zM11 0h1v1h-1zM2 1h8v1h-8zM11 1h1v1h-1zM1 2h3v1h-3zM8 2h4v1h-4zM1 3h2v1h-2zM9 3h3v1h-3zM0 4h2v1h-2zM7 4h5v1h-5zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM11 7h2v1h-2zM1 8h2v1h-2zM10 8h2v1h-2zM1 9h3v1h-3zM9 9h3v1h-3zM2 10h9v1h-9zM4 11h5v1h-5z"/></svg></button>
 <audio id="score" src="tree.mp3" preload="none"></audio>
 <script>
@@ -979,7 +978,7 @@ function frame(t) {
 }
 
 /* ================= the page ================= */
-/* opened from the first gift, this page plays its music through that one, where her touch has already allowed it */
+/* opened from the page of the kitten, this one plays its music through that one, where her touch has already allowed it */
 let host = null; try { host = parent !== window && parent.gifts || null; } catch (e) {}
 const $ = id => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d"), score = host ? host.tune("tree") : $("score"), shot = /[?&]shot/.test(location.search); let art, img, zoom = 1, view;
 if (shot) document.body.classList.add("shot");
@@ -995,7 +994,7 @@ function fit() {
 /* the words are ordinary text laid over the picture */
 let told = -1; const tale = $("line"), wish = $("wish"); for (const s of WISH) wish.append(Object.assign(document.createElement("p"), { textContent: s }));
 function tell(t) {
-  const on = mode === "film", i = on ? LINES.findIndex(([a, b]) => t >= a && t < b) : -1; if (i !== told) { if (i >= 0) tale.textContent = LINES[i][2]; if (!i) tale.prepend(Object.assign(document.createElement("small"), { textContent: "gift 2 of 3" })); tale.classList.toggle("on", i >= 0); told = i; }
+  const on = mode === "film", i = on ? LINES.findIndex(([a, b]) => t >= a && t < b) : -1; if (i !== told) { if (i >= 0) tale.textContent = LINES[i][2]; tale.classList.toggle("on", i >= 0); told = i; }
   [...wish.children].forEach((p, k) => p.classList.toggle("on", on && t > T.wish + k * 1.1));
 }
 function paint(t) { tell(t); frame(t); view.px.set(screen.d); art.getContext("2d").putImageData(img, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, cv.width, cv.height); }
@@ -1016,7 +1015,7 @@ const awake = () => { try { navigator.wakeLock.request("screen").catch(() => {})
 const reached = n => { try { localStorage.setItem("christmas-gift", Math.max(n, +localStorage.getItem("christmas-gift") || 0)); } catch (e) {} };
 reached(2);
 /* the garden is on its way before she asks for it */
-let fetched = false; const fetchAhead = () => { if (fetched) return; fetched = true; for (const f of ["", "petals.js", "garden.mp3", "hand.woff2", "words.woff2", "words-bold.woff2"]) document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: "garden/" + (f || "?v=8") })); };
+let fetched = false; const fetchAhead = () => { if (fetched) return; fetched = true; for (const f of ["", "petals.js", "garden.mp3", "hand.woff2", "words.woff2", "words-bold.woff2"]) document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: "garden/" + (f || "?v=9") })); };
 /* some phones keep a page silent until it is touched: the film then runs without music, and the first touch brings it in */
 let quiet = false;
 const hush = on => { quiet = on; document.body.classList.toggle("quiet", on); $("snd").setAttribute("aria-pressed", on || score.muted); };
@@ -1026,8 +1025,8 @@ function hear() { if (!quiet || mode !== "film") return; awake(); held = 9; if (
 score.onplaying = () => { if (mode === "film" && abs(score.currentTime - clock) > .5 && clock < score.duration - .1) score.currentTime = clock; };
 /* the film begins the moment she arrives */
 function welcome() { if (document.hidden) document.addEventListener("visibilitychange", welcome, { once: true }); else start(); }
-/* the last gift opens by itself a few seconds after this one ends */
-let left = 0, counting = 0; const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], say = s => { $("next").querySelector("small").textContent = "3 of 3" + (s ? ", " + s : left > 0 ? ", opens in " + COUNT[left] : ""); }, onward = () => { hold(); say("opening"); if (host) host.open("garden"); else location.href = $("next").href; };
+/* the next gift opens by itself a few seconds after this one ends */
+let left = 0, counting = 0; const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], say = s => { $("next").querySelector("small").textContent = s || (left > 0 ? "opens in " + COUNT[left] : ""); }, onward = () => { hold(); say("opening"); if (host) host.open("garden"); else location.href = $("next").href; };
 function hold() { clearInterval(counting); counting = left = 0; say(); }
 function countdown(n) { hold(); left = n; say(); counting = setInterval(() => { if (document.hidden) return; if (--left > 0) say(); else onward(); }, 1000); }
 addEventListener("pointerdown", e => { if (counting && !$("next").contains(e.target)) { left = Math.max(left, 9); say(); } });
