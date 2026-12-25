@@ -928,6 +928,8 @@ function tick(ms) {
     if (t > T.end + 1.4) { mode = "idle"; after.muted = muted; after.play().catch(() => {}); }
   } else t += dt;
   if (LIVE.on) { LIVE.look += ((ms - lookAt < 2600 ? 1 : 0) - LIVE.look) * Math.min(1, dt * 5); if (t - LIVE.blink > 3.4 + R(Math.floor(t)) * 3) LIVE.blink = t; }
+  /* if nobody taps the card it turns by itself, so the next gift is never missed */
+  if (mode === "idle" && LIVE.page < LAST && noteTime(t) > NOTES[LIVE.page].len + (LIVE.page ? 3 : 9)) turn();
   const began = performance.now(); draw(t); cost += (performance.now() - began - cost) * .04; if (cost > 20) rate = 15;      // an older phone redraws the kitten half as often
 }
 /* after the film the kitten watches her finger */

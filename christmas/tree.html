@@ -41,7 +41,9 @@ button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highligh
 #after { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; opacity: 0; visibility: hidden; transition: opacity .6s steps(6); }
 #after.on { opacity: 1; visibility: visible; }
 #after button, #after a { min-height: 44px; display: inline-grid; place-items: center; padding: 6px 16px 8px; background: #2a1424; color: var(--cream); border: 0; box-shadow: 0 0 0 2px #6d3130; font-size: 16px; text-decoration: none; }
-#after button:hover, #after a:hover { background: #42203a; }
+#after button:hover { background: #42203a; }
+#after a { background: var(--gold); color: #3a1420; font-weight: 600; box-shadow: 0 0 0 2px #b8661f; }
+#after a:hover { background: #ffdc8a; }
 .shot #snd, .shot #after, .shot #gate { display: none; }
 @media (prefers-reduced-motion: reduce) { #gate, #after { transition: none; } }
 </style>
