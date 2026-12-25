@@ -36,6 +36,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 #more::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 0 46px 12px rgba(255,206,110,.75);animation:glow 1.1s ease-in-out .5s infinite alternate both}
 #more:active{box-shadow:0 1px 0 #b8702a,0 0 0 7px rgba(5,6,10,.6)}
 #more svg{flex:none}
+#more small,#open small{display:block;font-size:14px;font-weight:400;line-height:1.2}#more span{line-height:1.25;padding:9px 0}
+#onward{color:var(--gold);font-size:16px;text-underline-offset:.3em;padding:.5em}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
 @keyframes glow{from{opacity:.25}}
 @media (prefers-reduced-motion:reduce){#more,#more::before{animation:none}}
@@ -54,9 +56,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
   <canvas id="cv" role="img" aria-label="A ginger kitten in a Santa hat sits by a Christmas tree, drawn in typed characters. A pen of light writes Merry Christmas Subarna above it."></canvas>
   <button class="spot" id="pet" type="button" aria-label="Pet the kitten" hidden></button>
   <button class="spot" id="flip" type="button" aria-label="Turn the card over" hidden></button>
-  <a id="more" href="tree.html" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg>Open one more gift</a>
+  <a id="more" href="tree.html" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg><span>Open the next gift<small>2 of 3</small></span></a>
   <p class="sr" id="read" aria-live="polite"></p>
-  <div id="gate"><button id="open" type="button">Open your gift</button><p>Best with the sound on.</p></div>
+  <div id="gate"><button id="open" type="button">Open your first gift<small>1 of 3</small></button><a id="onward" href="tree.html" hidden></a><p>Best with the sound on.</p></div>
   <div class="tools">
     <button id="again" type="button" aria-label="Play it again" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg></button>
     <button id="snd" type="button" aria-pressed="false" aria-label="Turn the music on" hidden><i></i><i></i><i></i></button>
@@ -919,7 +921,9 @@ function place() {
   layCard(); const c = HOME(), put = (el, x0, y0, x1, y1) => { el.style.left = ((x0 - c.x) / VW + .5) * 100 + "%"; el.style.top = ((y0 - c.y) / VH + .5) * 100 + "%"; el.style.width = (x1 - x0) / VW * 100 + "%"; if (y1 !== undefined) el.style.height = (y1 - y0) / VH * 100 + "%"; };
   put(petBtn, KX - 29, KY - 82, KX + 34, CARD.y0 - 1); put(flipBtn, CARD.x0, CARD.y0, CARD.x1, CARD.y1);
 }
-function touchable(on) { LIVE.on = on; petBtn.hidden = flipBtn.hidden = again.hidden = more.hidden = !on; if (on) { LIVE.gx = 0; LIVE.gy = -1; lookAt = performance.now(); fetchAhead(); } }      // the kitten looks up at the button
+/* remember how far she got, so the first page can offer the way back */
+const reached = n => { try { localStorage.setItem("christmas-gift", Math.max(n, +localStorage.getItem("christmas-gift") || 0)); } catch (e) {} };
+function touchable(on) { LIVE.on = on; if (on) reached(2); petBtn.hidden = flipBtn.hidden = again.hidden = more.hidden = !on; if (on) { LIVE.gx = 0; LIVE.gy = -1; lookAt = performance.now(); fetchAhead(); } }      // the kitten looks up at the button
 /* the next gift is on its way before she asks for it */
 let fetched = false; function fetchAhead() { if (fetched) return; fetched = true; for (const f of ["tree.html", "tree.mp3", "pixel.woff2"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = f; document.head.append(l); } }
 const aloud = n => { read.textContent = n.rows.map(r => r.s).join(" "); };
@@ -959,7 +963,9 @@ function start() {
   score.currentTime = 0; score.muted = muted; mode = "wait"; score.play().catch(() => { mode = "film"; }); snd.hidden = false; stayAwake();
 }
 function setMuted(m) { muted = m; score.muted = after.muted = m; snd.classList.toggle("on", !m); snd.setAttribute("aria-pressed", String(!m)); snd.setAttribute("aria-label", m ? "Turn the music on" : "Turn the music off"); }
-gate.addEventListener("click", start); snd.addEventListener("click", () => setMuted(!muted)); again.addEventListener("click", start); petBtn.addEventListener("click", pet); flipBtn.addEventListener("click", turn);
+gate.addEventListener("click", start);
+{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { a.hidden = false; a.href = far > 2 ? "garden/" : "tree.html"; a.textContent = far > 2 ? "or go to the last gift" : "or go to the next gift"; } a.addEventListener("click", e => e.stopPropagation()); }
+ snd.addEventListener("click", () => setMuted(!muted)); again.addEventListener("click", start); petBtn.addEventListener("click", pet); flipBtn.addEventListener("click", turn);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { score.pause(); after.pause(); return; }
   if (mode !== "gate") stayAwake(); if ((mode === "film" || mode === "wait") && t < T.end) score.play().catch(() => {}); else if (mode === "idle") after.play().catch(() => {});
