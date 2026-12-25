@@ -97,9 +97,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
   <canvas id="cv" role="img" aria-label="A ginger kitten in a Santa hat sits by a Christmas tree, drawn in typed characters. A pen of light writes Merry Christmas Subarna above it."></canvas>
   <button class="spot" id="pet" type="button" aria-label="Pet the kitten" hidden></button>
   <button class="spot" id="flip" type="button" aria-label="Turn the card over" hidden></button>
-  <a id="more" href="tree.html?v=9" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg><span>Open the next gift<small></small></span></a>
+  <a id="more" href="tree.html?v=10" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 8h19v4h-19zM12 8v12.500M12 8C9 8 6.500 7 6.500 5S10.500 2.800 12 8c1.500-5.200 5.500-5 5.500-3S15 8 12 8z"/></svg><span>Open the next gift<small></small></span></a>
   <p class="sr" id="read" aria-live="polite"></p>
-  <div id="gate"><button id="open" type="button"><span id="ticket"><i class="part"><i class="edge"></i><i class="foil"></i></i><i class="part end"><i class="edge"></i><i class="foil"></i></i><i class="holes"></i><i class="glint"></i><i class="glint"></i><i class="glint"></i><i class="glint"></i><b>Open your gift</b></span></button><a id="onward" href="tree.html?v=9" hidden></a><p>Best with the sound on.</p></div>
+  <div id="gate"><button id="open" type="button"><span id="ticket"><i class="part"><i class="edge"></i><i class="foil"></i></i><i class="part end"><i class="edge"></i><i class="foil"></i></i><i class="holes"></i><i class="glint"></i><i class="glint"></i><i class="glint"></i><i class="glint"></i><b>Open your gift</b></span></button><a id="onward" href="tree.html?v=10" hidden></a><p>Best with the sound on.</p></div>
   <div class="tools">
     <button id="again" type="button" aria-label="Play it again" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg></button>
     <button id="snd" type="button" aria-pressed="false" aria-label="Turn the music on" hidden><i></i><i></i><i></i></button>
@@ -971,7 +971,7 @@ let fetched = false; function fetchAhead() { if (fetched) return; fetched = true
 
 /* ================= from gift to gift ================= */
 /* gifts two and three open over this page and begin by themselves; their music belongs to this page, so the one touch that opens gift one allows the sound of all three, on every phone */
-const LATER = { tree: { src: "tree.html?v=9", tune: "tree.mp3", title: "A tree that grows from one small spark" }, garden: { src: "garden/?v=9", tune: "garden/garden.mp3", title: "A garden whose flowers become a portrait" } };
+const LATER = { tree: { src: "tree.html?v=10", tune: "tree.mp3", title: "A tree that grows from one small spark" }, garden: { src: "garden/?v=10", tune: "garden/garden.mp3", title: "A garden whose flowers become a portrait" } };
 for (const k in LATER) { const a = LATER[k].sound = new Audio(); a.preload = "none"; a.src = LATER[k].tune; }
 let allowed = false, resting = false, showing = "";
 function allow() { if (allowed) return; allowed = true; for (const k in LATER) LATER[k].sound.load(); }
