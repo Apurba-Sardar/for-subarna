@@ -74,7 +74,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   window.film = { begin() { wanted = true; if (video) play(); } }; window.planted = () => { made = true; };
   addEventListener("error", e => {
     if (made || video || !(e instanceof ErrorEvent) && e.target.tagName !== "SCRIPT") return; const gate = document.getElementById("gate");
-    video = document.createElement("video"); video.src = "garden.mp4"; video.controls = video.playsInline = true; gate.before(video); gate.style.display = "none";
+    video = document.createElement("video"); video.src = "garden.mp4?v=7"; video.controls = video.playsInline = true; gate.before(video); gate.style.display = "none";
     if (tune) { video.onwaiting = video.onpause = () => tune.pause(); video.onplaying = () => { tune.currentTime = video.currentTime; tune.play().catch(() => {}); }; } if (!tune || wanted) play();
   }, true); }
 </script>
@@ -537,13 +537,15 @@ function tick(now) {
 }
 const aim = [0, 0];
 /* a phone that cannot draw the garden, or only very slowly, shows the recorded film instead: a silent picture that follows the same music, so nothing else changes */
-function reel() { const v = document.createElement("video"); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = "garden.mp4"; gate.before(v); return v; }
-function recorded(v) { if (film.video) return; film.video = v || reel(); film.video.style.opacity = 1; if (!v && film.on) film.video.currentTime = film.t; for (const s of ["#cv", "#cap", "#end", "#dusk", "#hint"]) $(s).style.display = "none"; if (film.on) roll(); }
-/* the picture follows the clock of the music, a touch faster or slower rather than in jumps */
-let sought = 0;
+function reel() { const v = document.createElement("video"); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = "garden.mp4?v=7"; cv.after(v); return v; }
+function recorded(v) { if (film.video) return; moved = performance.now(); film.video = v || reel(); film.video.style.opacity = 1; if (!v && film.on) film.video.currentTime = film.t; for (const s of ["#cv", "#cap", "#end", "#dusk", "#hint"]) $(s).style.display = "none"; if (film.on) roll(); }
+/* picture and music keep together: a touch faster or slower rather than in jumps, and on a slow line the music waits for the picture */
+let sought = 0, moved = 0;
 function follow(v, t, now) {
-  if (!film.on || t > T.end - .2) return; const e = v.currentTime - t;
-  if (v.paused) { if (now - sought > 600) { sought = now; roll(); } } else if (v.readyState > 2 && !v.seeking) { if (Math.abs(e) > .7) { if (now - sought > 1500) { sought = now; v.currentTime = t + .1; } } else v.playbackRate = e > .07 ? .88 : e < -.07 ? 1.12 : 1; }
+  if (!film.on || t > T.end - .2) return; if (v.paused && now - sought > 600) { sought = now; roll(); }
+  if (v.paused || v.seeking || v.readyState < 3) { if (now - moved > 700) { song.pause(); film.t = v.currentTime; } return; }
+  const e = v.currentTime - t, again = song.paused && !quiet && now - sought > 600 && v.currentTime < song.duration - .2; moved = now;
+  if (again || Math.abs(e) > .7) { sought = now; film.t = song.currentTime = v.currentTime; if (again) play(); } else v.playbackRate = e > .07 ? .88 : e < -.07 ? 1.12 : 1;
 }
 /* very few phones refuse even a silent film (when saving power); there it waits for one touch */
 function roll() { film.video.play().catch(e => { if (e.name !== "NotAllowedError" || !film.on) return; film.on = false; song.pause(); $("#wait").textContent = WORDS.tap; gate.style.transition = ""; gate.classList.remove("off"); }); }
@@ -568,7 +570,7 @@ song.onplaying = () => { if (film.on && Math.abs(song.currentTime - film.t) > .5
 /* the garden blooms the moment she arrives; if it is still being planted, the moment that is done */
 function welcome() { if (document.hidden) document.addEventListener("visibilitychange", welcome, { once: true }); else start(); }
 let touched = false;
-function start() { if (!grown) { eager = true; if (!host && !touched) { touched = true; song.load(); awake(); } return; } if (!ticking) { ticking = true; requestAnimationFrame(tick); } FLY.forEach(b => b.up = 0); gate.classList.add("off"); $("#tools").classList.add("on"); film.on = true; film.ended = false; film.t = 0; $("#again").hidden = true; $("#hint").classList.remove("on"); song.volume = 1; song.currentTime = 0; awake(); play(); if (film.video) { film.video.playbackRate = 1; film.video.currentTime = 0; roll(); } }
+function start() { if (!grown) { eager = true; if (!host && !touched) { touched = true; song.load(); awake(); } return; } if (!ticking) { ticking = true; requestAnimationFrame(tick); } FLY.forEach(b => b.up = 0); gate.classList.add("off"); $("#tools").classList.add("on"); film.on = true; film.ended = false; film.t = 0; $("#again").hidden = true; $("#hint").classList.remove("on"); song.volume = 1; song.currentTime = 0; awake(); play(); if (film.video) { moved = performance.now(); film.video.playbackRate = 1; film.video.currentTime = 0; roll(); } }
 try { localStorage.setItem("christmas-gift", 3); } catch (e) {}
 $("#nth").textContent = WORDS.nth; $("#hello").innerHTML = WORDS.open.map(s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("<br>");
 gate.onclick = start; $("#again").onclick = start; document.addEventListener("click", hear);
