@@ -68,13 +68,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <script>
 /* if the live garden cannot be made on this phone at all, the recorded one plays instead */
 { let made = false, wanted = false, video, tune = null; try { tune = parent !== window && parent.gifts && parent.gifts.tune("garden") || null; } catch (e) {}
-  const play = () => { if (tune) { video.muted = true; tune.volume = 1; tune.currentTime = 0; tune.play().catch(() => {}); } video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }); };
+  const play = () => { if (tune) { video.muted = true; tune.volume = 1; tune.currentTime = 0; tune.play().catch(() => {}); } roll(); }, roll = () => video.play().catch(e => { if (e.name === "NotAllowedError") { video.muted = true; video.play().catch(() => {}); } });
   window.film = { begin() { wanted = true; if (video) play(); } }; window.planted = () => { made = true; };
   addEventListener("error", e => {
     /* the recording could not be fetched, as when the signal drops: ask again every two seconds, and for the music too, until it comes */
-    const v = e.target, s = tune || document.getElementById("song"); if (v.tagName === "VIDEO") { setTimeout(() => { if (!v.isConnected) return; const at = v.currentTime; if (s.error) s.load(); v.load(); v.currentTime = at; if (v === video ? !tune || wanted : film.on) v.play().catch(() => {}); }, 2000); return; }
+    const v = e.target, s = tune || document.getElementById("song"); if (v.tagName === "VIDEO") { setTimeout(() => { if (!v.isConnected) return; const at = v.currentTime; if (s.error) s.load(); v.load(); v.currentTime = at; if (v === video) { if (!tune || wanted) roll(); } else if (film.on) v.play().catch(() => {}); }, 2000); return; }
     if (made || video || !(e instanceof ErrorEvent) && e.target.tagName !== "SCRIPT") return; const gate = document.getElementById("gate");
-    video = document.createElement("video"); video.src = "garden.mp4?v=7"; video.controls = video.playsInline = true; gate.before(video); gate.style.display = "none";
+    video = document.createElement("video"); video.src = "garden.mp4?v=8"; video.controls = video.playsInline = true; gate.before(video); gate.style.display = "none";
     if (tune) { video.onwaiting = video.onpause = () => tune.pause(); video.onplaying = () => { tune.currentTime = video.currentTime; tune.play().catch(() => {}); }; } if (!tune || wanted) play();
   }, true); }
 </script>
@@ -535,7 +535,7 @@ function tick(now) {
 }
 const aim = [0, 0];
 /* a phone that cannot draw the garden, or only very slowly, shows the recorded film instead: a silent picture that follows the same music, so nothing else changes */
-function reel() { const v = document.createElement("video"); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = "garden.mp4?v=7"; cv.after(v); return v; }
+function reel() { const v = document.createElement("video"); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = "garden.mp4?v=8"; cv.after(v); return v; }
 function recorded(v) { if (film.video) return; moved = performance.now(); film.video = v || reel(); film.video.style.opacity = 1; if (!v && film.on) film.video.currentTime = film.t; for (const s of ["#cv", "#cap", "#end", "#dusk", "#hint"]) $(s).style.display = "none"; if (film.on) roll(); }
 /* picture and music keep together: a touch faster or slower rather than in jumps, and on a slow line the music waits for the picture */
 let sought = 0, moved = 0;
