@@ -105,7 +105,7 @@ let VW = FW, VH = FH, EX = 0;
 const GLYPHS = [" ", ...Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)), "★", "¤", "✦", "❄", "●", "◌", "█"];
 const ID = {}; GLYPHS.forEach((c, i) => ID[c] = i);
 const BIG = "★¤✦❄●◌zZmew!?*+.@So";
-const cv = $("#cv");
+let cv = $("#cv");
 let gl = null, g2 = null, cellPx = 0, UV = null, BUV = null, tex = null, P = {}, vb, ib, qb, fb = [], vw = 0, vh = 0;
 
 function drawGlyph(g, c, x, y, w, h, ink = "#fff") {
@@ -164,6 +164,7 @@ const FSH = "precision mediump float;varying vec2 v;varying vec4 k;varying float
 const FULL = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
 function setupGL() {
   gl = SHOT.has("nogl") ? null : cv.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance", preserveDrawingBuffer: SHOT.has("shot") });
+  if (gl && gl.isContextLost()) { const c = cv.cloneNode(); cv.replaceWith(c); cv = c; gl = null; }      // some phones hand out a failed start as a lost drawing, not as none
   if (!gl) { g2 = cv.getContext("2d"); QI = new Float32Array(MAXQ * 6); return; }
   const make = (vs, fs) => {
     const p = gl.createProgram();
@@ -996,10 +997,10 @@ function start() {
 }
 function setMuted(m) { muted = m; score.muted = after.muted = m; snd.classList.toggle("on", !m); snd.setAttribute("aria-pressed", String(!m)); snd.setAttribute("aria-label", m ? "Turn the music on" : "Turn the music off"); }
 gate.addEventListener("click", start);
-{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { a.hidden = false; a.href = LATER[far > 2 ? "garden" : "tree"].src; a.textContent = far > 2 ? "or go to the last gift" : "or go to the next gift"; } a.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); allow(); present(far > 2 ? "garden" : "tree"); }); }
+{ let far = 0; try { far = +localStorage.getItem("christmas-gift") || 0; } catch (e) {} const a = $("#onward"); if (far > 1) { a.hidden = false; a.href = LATER[far > 2 ? "garden" : "tree"].src; a.textContent = far > 2 ? "or go to the last gift" : "or go to the next gift"; } a.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); allow(); stayAwake(); present(far > 2 ? "garden" : "tree"); }); }
 snd.addEventListener("click", () => setMuted(!muted)); again.addEventListener("click", start); petBtn.addEventListener("click", pet); flipBtn.addEventListener("click", turn);
 document.addEventListener("visibilitychange", () => {
-  if (resting) return; if (document.hidden) { score.pause(); after.pause(); return; }
+  if (resting) { if (!document.hidden) stayAwake(); return; } if (document.hidden) { score.pause(); after.pause(); return; }
   if (mode !== "gate") stayAwake(); if ((mode === "film" || mode === "wait") && t < T.end) score.play().catch(() => {}); else if (mode === "idle") after.play().catch(() => {});
 });
 
