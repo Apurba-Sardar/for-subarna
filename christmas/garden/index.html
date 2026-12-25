@@ -69,11 +69,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <audio id="song" src="garden.mp3" preload="none"></audio>
 <script>
 /* if the live garden cannot be made on this phone at all, the recorded one plays instead */
-{ let made = false, wanted = false, video; const play = () => video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+{ let made = false, wanted = false, video, tune = null; try { tune = parent !== window && parent.gifts && parent.gifts.tune("garden") || null; } catch (e) {}
+  const play = () => { if (tune) { video.muted = true; tune.volume = 1; tune.currentTime = 0; tune.play().catch(() => {}); } video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }); };
   window.film = { begin() { wanted = true; if (video) play(); } }; window.planted = () => { made = true; };
   addEventListener("error", e => {
-    if (made || video || !(e instanceof ErrorEvent) && e.target.tagName !== "SCRIPT") return; const gate = document.getElementById("gate"); let alone = true; try { alone = !(parent !== window && parent.gifts); } catch (e) {}
-    video = document.createElement("video"); video.src = "garden.mp4"; video.controls = video.playsInline = true; gate.before(video); gate.style.display = "none"; if (alone || wanted) play();
+    if (made || video || !(e instanceof ErrorEvent) && e.target.tagName !== "SCRIPT") return; const gate = document.getElementById("gate");
+    video = document.createElement("video"); video.src = "garden.mp4"; video.controls = video.playsInline = true; gate.before(video); gate.style.display = "none";
+    if (tune) { video.onwaiting = video.onpause = () => tune.pause(); video.onplaying = () => { tune.currentTime = video.currentTime; tune.play().catch(() => {}); }; } if (!tune || wanted) play();
   }, true); }
 </script>
 <script src="petals.js"></script>
@@ -86,6 +88,7 @@ const WORDS = {
   nth: "Gift 3 of 3",
   open: ["For Subarna."],
   sound: "Tap for sound",
+  tap: "Tap to open",
   garden: ["I couldn’t pick one flower for you,", "so I planted all of them."],
   wind: ["Then the wind came through,", "and every flower knew your face."],
   merry: "Merry Christmas,",
@@ -176,7 +179,7 @@ in vec3 vN,vP,vA,vB; in vec2 vQ; in vec3 vS; uniform vec3 uEye,uMoon,uFog; unifo
 void main(){
   vec3 W=normalize(uEye-vP),N=normalize(vN); float f=dot(N,W); if(f<0.){N=-N;f=-f;}
   float u=vQ.x,v=vQ.y, vein=.5+.5*sin(u*17.+sin(v*7.+vS.z*9.)*.5); vein=mix(1.,.84+.16*vein,smoothstep(.05,.45,v)); float rib=1.-.22*exp(-u*u*70.)*(1.-v*.8), deep=mix(.26,1.,smoothstep(0.,.6,v))*vS.x;
-  vec3 c=mix(vA,vB,smoothstep(.02,.85,v+.06*vein)); float key=.5+.5*dot(N,uMoon), hi=max(c.r,max(c.g,c.b))+1e-4; c=mix(c*(.30+.70*c/hi),c,smoothstep(.30,.95,key*key*deep*1.1+vS.y*v*v*.5)); float rim=pow(1.-f,2.2), edge=smoothstep(.70,1.,abs(u))*smoothstep(.1,.5,v);
+  vec3 c=mix(vA,vB,smoothstep(.02,.85,v+.06*vein)); float key=.5+.5*dot(N,uMoon), hi=max(c.r,max(c.g,c.b))+1e-4; c=mix(c*(.30+.70*c/hi),c,smoothstep(.30,.95,key*key*deep*1.1+vS.y*v*v*.5)); float rim=pow(max(1.-f,0.),2.2), edge=smoothstep(.70,1.,abs(u))*smoothstep(.1,.5,v);
   if(uPlain>.5&&uPlain<1.5){ o=vec4(sqrt(clamp(c*(.42+.58*key)*vein*rib*mix(.38,1.,smoothstep(0.,.62,v))*vS.x*(1.+.35*edge+.2*rim)/2.,0.,1.)),1.); return; }
   vec3 col=c*(.12+.60*key*key)*vein*rib*deep + c*vS.y*(.20+1.30*v*v)*vein*mix(.55,1.,deep) + mix(c,vec3(1.,.90,.76),.16)*(rim*.55+edge*.55)*(.45+vS.y);
   if(uPlain>1.5){ o=vec4(sqrt(clamp(col/2.5,0.,1.)),1.); return; }
@@ -249,7 +252,7 @@ float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float
 void main(){ float r=length(vP.xz),n=ns(vP.xz*.35)*.6+ns(vP.xz*1.7)*.4; vec2 w=vP.xz+vec2(ns(vP.xz*.5),ns(vP.xz*.5+9.))*3.4; vec3 c=mix(vec3(.006,.022,.016),vec3(.012,.050,.030),n); float snow=smoothstep(.42,.86,ns(w*.17+3.)*.55+ns(w*.62)*.28+ns(w*2.3)*.17+(r-26.)*.010); c=mix(c,vec3(.030,.040,.092)*(.7+.6*n),snow*.9);
   vec2 u=vP.xz/72.+.5; if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.){ vec3 l=texture(uPool,vec2(u.x,1.-u.y)).rgb; l*=l; c+=l/(1.+2.2*l)*uGlow*(.30+.5*n); } float d=distance(uEye,vP); float sp=step(.996,h(floor(vP.xz*9.)))*snow*exp(-d*.05); c+=sp*.8;
   o=vec4(mix(c,uFog,1.-exp(-max(0.,d-24.)*.0085)),1.); }`);
-const pDown = gl && program(FULL, `in vec2 vQ; uniform sampler2D uS; uniform vec2 uPx; uniform float uCut; void main(){ vec2 u=vQ*.5+.5; vec3 c=texture(uS,u).rgb*4.; c+=texture(uS,u+uPx).rgb+texture(uS,u-uPx).rgb+texture(uS,u+vec2(uPx.x,-uPx.y)).rgb+texture(uS,u-vec2(uPx.x,-uPx.y)).rgb; c/=8.; float l=max(c.r,max(c.g,c.b)); c*=mix(1.,smoothstep(uCut*.6,uCut*1.7,l),step(.001,uCut)); o=vec4(min(c,vec3(12.)),1.); }`);
+const pDown = gl && program(FULL, `in vec2 vQ; uniform sampler2D uS; uniform vec2 uPx; uniform float uCut; void main(){ vec2 u=vQ*.5+.5; vec3 c=texture(uS,u).rgb*4.; c+=texture(uS,u+uPx).rgb+texture(uS,u-uPx).rgb+texture(uS,u+vec2(uPx.x,-uPx.y)).rgb+texture(uS,u-vec2(uPx.x,-uPx.y)).rgb; c/=8.; float l=max(c.r,max(c.g,c.b)); c*=mix(1.,smoothstep(uCut*.6,uCut*1.7,l),step(.001,uCut)); o=vec4(mix(vec3(0.),min(c,vec3(12.)),greaterThanEqual(c,vec3(0.))),1.); }`);
 const pUp = gl && program(FULL, `in vec2 vQ; uniform sampler2D uS; uniform vec2 uPx; uniform float uK; void main(){ vec2 u=vQ*.5+.5; vec3 c=texture(uS,u).rgb*4.; c+=2.*(texture(uS,u+vec2(uPx.x,0.)).rgb+texture(uS,u-vec2(uPx.x,0.)).rgb+texture(uS,u+vec2(0.,uPx.y)).rgb+texture(uS,u-vec2(0.,uPx.y)).rgb); c+=texture(uS,u+uPx).rgb+texture(uS,u-uPx).rgb+texture(uS,u+vec2(uPx.x,-uPx.y)).rgb+texture(uS,u-vec2(uPx.x,-uPx.y)).rgb; o=vec4(c/16.*uK,1.); }`);
 const pFinal = gl && program(FULL, `in vec2 vQ; uniform sampler2D uS,uB; uniform float uBloom,uFlash,uFade,uAspect; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 vec3 tone(vec3 c){ vec3 k=max(c-.58,0.); return min(c,vec3(.58))+.42*(1.-exp(-k/.42)); }
@@ -342,7 +345,7 @@ function photograph(cols, rows, size, shots, plain) {
   }
   let avg = null;
   T.resolve(); if (plain) { gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); const px = new Uint8Array(size * size * 4); avg = shots.map(({ cell }) => { gl.readPixels((cell % cols) * size, Math.floor(cell / cols) * size, size, size, gl.RGBA, gl.UNSIGNED_BYTE, px); let s = 0, n = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200 && px[i] > px[i + 1]) { const v = px[i] / 255; s += v * v * 2; n++; } return n ? s / n : 1; }); }
-  gl.bindTexture(gl.TEXTURE_2D, T.t); gl.generateMipmap(gl.TEXTURE_2D); return { t: T.t, avg };
+  gl.bindTexture(gl.TEXTURE_2D, T.t); gl.generateMipmap(gl.TEXTURE_2D); T.free(); return { t: T.t, avg };
 }
 const W1 = [1, 0, 0], W0 = [.52, 0, 0], Y1 = [0, 1, 0], Y0 = [0, .5, 0], grey = l => l.map(p => ({ ...p, c0: p.glow > .7 ? Y0 : W0, c1: p.glow > .7 ? Y1 : W1 }));
 const KINDS = [
@@ -525,32 +528,47 @@ function clock(now) {
   return film.t;
 }
 function tick(now) {
-  if (film.video) return; requestAnimationFrame(tick); if (document.hidden || window.film.shot) return; const t = clock(now);
+  requestAnimationFrame(tick); if (document.hidden || window.film.shot) return; const t = clock(now); if (film.video) follow(film.video, t, now);
   view.look[0] += (aim[0] - view.look[0]) * .05; view.look[1] += (aim[1] - view.look[1]) * .05; touch[2] *= .94;
-  fit(); draw(t); words(t); if (t > T.end - 3 && !film.ended) { film.ended = true; $("#again").hidden = false; $("#hint").classList.add("on"); }
+  if (!film.video) { fit(); draw(t); } words(t); if (t > T.end - 3 && !film.ended) { film.ended = true; $("#again").hidden = false; $("#hint").classList.add("on"); }
   /* if this phone is struggling, draw fewer pixels rather than fewer frames (a steady 30 fps, as in battery saver, is fine) */
-  const ms = Math.min(200, now - last); last = now; if (!film.on || t < 1) return; spent += ms; if (++frames < 24 && spent < 2000) return;
-  const each = spent / frames; spent = frames = 0; if (each < 38) return; if (quality > .5) quality = Math.max(.5, quality * (each > 60 ? .6 : .8)); else if (each > 80 && t < T.words) recorded(t);
+  const ms = Math.min(200, now - last); last = now; if (!film.on || t < 1 || film.video) return; spent += ms; if (++frames < 24 && spent < 2000) return;
+  const each = spent / frames; spent = frames = 0; if (each < 38) return; if (quality > .5) quality = Math.max(.5, quality * (each > 110 ? .5 : each > 60 ? .6 : .8)); else if (each > 80 && t < T.words - 3) relieve();
 }
 const aim = [0, 0];
-/* no WebGL 2, or a very old phone: play the recorded film from the same moment */
-function recorded(from) {
-  if (film.video) return; const v = film.video = document.createElement("video"); v.src = "garden.mp4"; v.playsInline = true; v.controls = true; v.preload = "auto"; v.muted = song.muted; song.pause(); film.on = false;
-  for (const s of ["#cv", "#cap", "#end", "#dusk", "#hint", "#tools", "#nth"]) $(s).style.display = "none"; gate.before(v); if (from > 0) { v.currentTime = from; roll(); }
+/* a phone that cannot draw the garden, or only very slowly, shows the recorded film instead: a silent picture that follows the same music, so nothing else changes */
+function reel() { const v = document.createElement("video"); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = "garden.mp4"; gate.before(v); return v; }
+function recorded(v) { if (film.video) return; film.video = v || reel(); film.video.style.opacity = 1; if (!v && film.on) film.video.currentTime = film.t; for (const s of ["#cv", "#cap", "#end", "#dusk", "#hint"]) $(s).style.display = "none"; if (film.on) roll(); }
+/* the picture follows the clock of the music, a touch faster or slower rather than in jumps */
+let sought = 0;
+function follow(v, t, now) {
+  if (!film.on || t > T.end - .2) return; const e = v.currentTime - t;
+  if (v.paused) { if (now - sought > 600) { sought = now; roll(); } } else if (v.readyState > 2 && !v.seeking) { if (Math.abs(e) > .7) { if (now - sought > 1500) { sought = now; v.currentTime = t + .1; } } else v.playbackRate = e > .07 ? .88 : e < -.07 ? 1.12 : 1; }
 }
-cv.addEventListener("webglcontextlost", () => recorded(film.on ? film.t : 0));
+/* very few phones refuse even a silent film (when saving power); there it waits for one touch */
+function roll() { film.video.play().catch(e => { if (e.name !== "NotAllowedError" || !film.on) return; film.on = false; song.pause(); $("#wait").textContent = WORDS.tap; gate.style.transition = ""; gate.classList.remove("off"); }); }
+/* while the garden is still being drawn, however slowly, the recorded film takes over only once it is really moving, at the same moment */
+let spare = null;
+function relieve() {
+  if (spare) return; const v = spare = reel(), since = performance.now(); let at = 0; v.style.opacity = 0; v.currentTime = film.t + 1; v.play().catch(() => {});
+  const i = setInterval(() => {
+    const now = performance.now(), gone = film.video || film.t > T.words - .5 || now - since > 15000; if (gone) { clearInterval(i); if (film.video !== v) v.remove(); quality = Math.min(quality, .4); return; }
+    if (v.paused || v.readyState < 3 || v.seeking || !film.on) return; const e = v.currentTime - film.t; if (Math.abs(e) < .1) { v.playbackRate = 1; clearInterval(i); recorded(v); } else if (Math.abs(e) > 2) { if (now - at > 1500) { at = now; v.currentTime = film.t + .4; } } else v.playbackRate = e > 0 ? .6 : 1.5;
+  }, 50);
+}
+cv.addEventListener("webglcontextlost", () => recorded());
 /* phones lock their screen after half a minute; not during this */
 function awake() { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
 /* some phones keep a page silent until it is touched: the garden then grows without music, and the first touch brings it in */
 let quiet = false, grown = false, eager = !host, ticking = false; if (!host) song.preload = "auto";
 const hush = on => { quiet = on; document.body.classList.toggle("quiet", on); $("#snd").textContent = on ? WORDS.sound : song.muted ? "Sound off" : "Sound on"; };
 const play = () => { const p = song.play(); return p ? p.then(() => { hush(false); return true; }, e => { if (e.name === "NotAllowedError") hush(true); }) : Promise.resolve(); };
-const roll = () => { const v = film.video; v.play().catch(e => { if (e.name !== "NotAllowedError") return; v.muted = true; hush(true); v.play().catch(() => {}); }); };
-function hear() { if (!quiet || !(film.on || film.video)) return; awake(); if (film.video) { film.video.muted = false; hush(false); return; } if (!song.duration || film.t < song.duration - .2) { song.currentTime = film.t; play(); } else hush(false); }
+function hear() { if (!quiet || !film.on) return; awake(); if (!song.duration || film.t < song.duration - .2) { song.currentTime = film.t; play(); } else hush(false); }
 song.onplaying = () => { if (film.on && Math.abs(song.currentTime - film.t) > .5 && film.t < song.duration - .2) song.currentTime = film.t; };
 /* the garden blooms the moment she arrives; if it is still being planted, the moment that is done */
 function welcome() { if (document.hidden) document.addEventListener("visibilitychange", welcome, { once: true }); else start(); }
-function start() { if (!grown) { eager = true; return; } if (!film.video && !ticking) { ticking = true; requestAnimationFrame(tick); } FLY.forEach(b => b.up = 0); gate.classList.add("off"); if (film.video) { film.video.currentTime = 0; roll(); return; } $("#tools").classList.add("on"); film.on = true; film.ended = false; film.t = 0; $("#again").hidden = true; $("#hint").classList.remove("on"); song.volume = 1; song.currentTime = 0; awake(); play(); }
+let touched = false;
+function start() { if (!grown) { eager = true; if (!host && !touched) { touched = true; song.load(); awake(); } return; } if (!ticking) { ticking = true; requestAnimationFrame(tick); } FLY.forEach(b => b.up = 0); gate.classList.add("off"); $("#tools").classList.add("on"); film.on = true; film.ended = false; film.t = 0; $("#again").hidden = true; $("#hint").classList.remove("on"); song.volume = 1; song.currentTime = 0; awake(); play(); if (film.video) { film.video.playbackRate = 1; film.video.currentTime = 0; roll(); } }
 try { localStorage.setItem("christmas-gift", 3); } catch (e) {}
 $("#nth").textContent = WORDS.nth; $("#hello").innerHTML = WORDS.open.map(s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("<br>");
 gate.onclick = start; $("#again").onclick = start; document.addEventListener("click", hear);
@@ -566,7 +584,7 @@ cv.addEventListener("pointerdown", e => point(e, true)); cv.addEventListener("po
 
 window.film = { ready: (async () => {
   const letters = Promise.race([Promise.all(["400 40px Hand", "italic 400 20px Words", "italic 600 20px Words"].map(f => document.fonts.load(f, "Subarna garden"))).catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
-  try { if (!gl) throw Error("no live garden here"); await breathe(); await build(); fit(); for (const t of calm ? [30] : [12, 25, 0]) { draw(t); await breathe(); } } catch (e) { recorded(0); }      // three moments drawn ahead, so nothing is met for the first time while it plays
+  try { if (!gl) throw Error("no live garden here"); await breathe(); await build(); fit(); for (const t of calm ? [30] : [12, 25, 0]) { draw(t); await breathe(); } } catch (e) { recorded(); }      // three moments drawn ahead, so nothing is met for the first time while it plays
   await letters; words(0); grown = true; if (eager && !window.film.shot) welcome();
 })(), begin() { if (grown) gate.style.transition = "none"; eager = true; welcome(); }, seek(t, d) { this.shot = true; document.body.classList.add("shot"); forced = d || forced; fit(); draw(t); words(t); gl.finish(); return gl.getError(); }, end: T.end }; planted();
 </script>

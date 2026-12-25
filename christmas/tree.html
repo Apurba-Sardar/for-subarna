@@ -59,7 +59,7 @@ button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highligh
 <p id="line" aria-live="polite"></p>
 <div id="wish"></div>
 <button class="key" id="hear">tap for sound</button>
-<a class="key" id="next" href="garden/?v=5">open the last gift<small>3 of 3</small></a>
+<a class="key" id="next" href="garden/?v=6">open the last gift<small>3 of 3</small></a>
 <button id="again" aria-label="Play it again"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M4 0h4v1h-4zM11 0h1v1h-1zM2 1h8v1h-8zM11 1h1v1h-1zM1 2h3v1h-3zM8 2h4v1h-4zM1 3h2v1h-2zM9 3h3v1h-3zM0 4h2v1h-2zM7 4h5v1h-5zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM11 7h2v1h-2zM1 8h2v1h-2zM10 8h2v1h-2zM1 9h3v1h-3zM9 9h3v1h-3zM2 10h9v1h-9zM4 11h5v1h-5z"/></svg></button>
 <audio id="score" src="tree.mp3" preload="none"></audio>
 <script>
@@ -1016,7 +1016,7 @@ const awake = () => { try { navigator.wakeLock.request("screen").catch(() => {})
 const reached = n => { try { localStorage.setItem("christmas-gift", Math.max(n, +localStorage.getItem("christmas-gift") || 0)); } catch (e) {} };
 reached(2);
 /* the garden is on its way before she asks for it */
-let fetched = false; const fetchAhead = () => { if (fetched) return; fetched = true; for (const f of ["", "petals.js", "garden.mp3", "hand.woff2", "words.woff2", "words-bold.woff2"]) document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: "garden/" + (f || "?v=5") })); };
+let fetched = false; const fetchAhead = () => { if (fetched) return; fetched = true; for (const f of ["", "petals.js", "garden.mp3", "hand.woff2", "words.woff2", "words-bold.woff2"]) document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: "garden/" + (f || "?v=6") })); };
 /* some phones keep a page silent until it is touched: the film then runs without music, and the first touch brings it in */
 let quiet = false;
 const hush = on => { quiet = on; document.body.classList.toggle("quiet", on); $("snd").setAttribute("aria-pressed", on || score.muted); };
